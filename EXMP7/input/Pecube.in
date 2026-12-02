@@ -1,4 +1,4 @@
-topo_file_name = Topo30
+topo_file_name = topoRaster
 
 nx = 61
 ny = 61
