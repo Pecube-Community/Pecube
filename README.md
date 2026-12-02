@@ -17,10 +17,15 @@ the PyPI installation, which does not install fortran compilers (to avoid instal
 
 1. Download the Pecube release package from github and move it to a working directory of your choice on the HPC
 2. go to the working Pecube directory uploaded:
-``` cd path_to_the_Pecube_Package_directory
+```
+cd path_to_the_Pecube_Package_directory
+```
 4. Install Pecube by writing this command:
-``` pip install .
-5. Pecube is now installed and ready to run.
-6. To run a Pecube project, go to the Pecube directory and run (e.g., for EXMP1):
-```./bin/run.sh EXMP1
-
+```
+pip install .
+```
+4. Pecube is now installed and ready to run.
+5. To run a Pecube project, go to the Pecube directory and run (e.g., for EXMP1):
+```
+./bin/run.sh EXMP1
+```
