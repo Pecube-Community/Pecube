@@ -178,9 +178,6 @@ OBJECTS_VTK = \
     Pecube_utils.o \
     vtk.o
 
-OBJECTS_PECUBE324 = \
-    Pecube324.o
-
 OBJECT_AGE = \
     CalcAge.o \
     He_diffusion.o \
@@ -214,14 +211,14 @@ OBJECT_AGE = \
 	$(CC) -c $(OPT) $(CFLAGS) $*.c
 
 # ── Targets ────────────────────────────────────────────────────────────────────
-.PHONY: all Pecube MPI Test Vtk Pecube324 Age_specific clean
+.PHONY: all Pecube MPI Test Vtk Age_specific clean
 
 # Build MPI target only if the MPI Fortran wrapper is available
-HAS_MPI := $(shell where $(MPIF77) 2>nul || which $(MPIF77) 2>/dev/null)
+HAS_MPI := $(shell which $(MPIF77) 2>/dev/null)
 ifneq ($(HAS_MPI),)
-all: Pecube Test Vtk Pecube324 Age_specific MPI
+all: Pecube Test Vtk Age_specific MPI
 else
-all: Pecube Test Vtk Pecube324 Age_specific
+all: Pecube Test Vtk Age_specific
     $(info Note: $(MPIF77) not found — skipping MPI build. Run 'make MPI' explicitly when MPI is available.)
 endif
 
@@ -240,9 +237,6 @@ Test: $(OBJECTS_TEST) $(EXTRA_OBJS)
 
 Vtk: $(OBJECTS_VTK) $(EXTRA_OBJS)
 	$(LINK) $(FFLAGS) -o ../bin/Vtk $(OBJECTS_VTK) $(EXTRA_OBJS) $(LDFLAGS)
-
-Pecube324: $(OBJECTS_PECUBE324) $(EXTRA_OBJS)
-	$(LINK) $(FFLAGS) -o ../bin/Pecube324 $(OBJECTS_PECUBE324) $(EXTRA_OBJS) $(LDFLAGS)
 
 Age_specific: $(OBJECT_AGE) $(EXTRA_OBJS)
 	$(LINK) $(FFLAGS) -o ../bin/CalcAge $(OBJECT_AGE) $(EXTRA_OBJS) $(LDFLAGS)
