@@ -35,6 +35,7 @@
 **bin/Test
 **bin/Vtk
 **bin/PecubeMPI
+**bin/CalcAge
 
 # misc
 .DS_Store
@@ -43,3 +44,11 @@ tmp/*
 # test folders
 NAZ2Y/*
 CAN2Y/*
+
+# Python
+__pycache__/
+
+# Installation
+pecube/EXMP?/
+pecube/docs/
+pecube/bin/
