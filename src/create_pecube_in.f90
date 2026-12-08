@@ -68,7 +68,7 @@
       character*50 :: sampleID
 
       real*4 range(2,*),param(*),xf
-      integer nd,nd0,nc5
+      integer nd,nc5
       logical vivi,xyz !VKP
       logical saveCr !Maxime
       logical is_unix !Maxime
@@ -499,7 +499,6 @@ endif !VKP
 ! reads in fault definitions
       call read_in_fault_parameters (fault,nfault,xlon1,xlat1,xlon2,xlat2,xl,yl,zl,timek(nstep+1), &
                                      nd,range,param,run)
-      if (nd0.gt.0) nd=nd0
 
       open (7,status='scratch')
 
