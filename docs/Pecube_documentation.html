@@ -448,12 +448,12 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <span class="email" id="email"><a href="mailto:jbraun@gfz-potsdam.de">jbraun@gfz-potsdam.de</a></span><br/>
 <span class="author" id="author2">Maxime Bernard</span><br/>
 <span class="email" id="email2"><a href="mailto:maxime.bernard@unil.ch">maxime.bernard@unil.ch</a></span><br/>
-<span id="revnumber">version 4.3,</span>
-<span id="revdate">02-12-2026</span>
+<span id="revnumber">version 4.3.10,</span>
+<span id="revdate">08-12-2026</span>
 </div>
 <div class="toc2" id="toc">
 <div id="toctitle">Table of Contents</div>
-<ul class="sectlevel1"><li><a href="#_getting_started">Getting started</a></li><li><a href="#_installation">Installation</a></li><li><a href="#_running_pecube">Running <strong>Pecube</strong></a><ul class="sectlevel2"><li><a href="#_pecube">PECUBE</a></li><li><a href="#_mpi_version">MPI version</a></li><li><a href="#_vtk_postprocessor">VTK Postprocessor</a></li><li><a href="#_input_file_tester">Input file tester</a></li></ul></li><li><a href="#_file_structure">File structure</a><ul class="sectlevel2"><li><a href="#_bin">bin</a></li><li><a href="#_src">src</a></li><li><a href="#_tools">tools</a></li><li><a href="#_docs">docs</a></li><li><a href="#_tmp">tmp</a></li><li><a href="#_project_folders">project folders</a></li><li><a href="#_topo">topo</a></li></ul></li><li><a href="#_main_input_file">Main input file</a><ul class="sectlevel2"><li><a href="#_topography_parameters">Topography parameters</a></li><li><a href="#_time_evolution_parameters">Time evolution parameters</a></li><li><a href="#_thermal_parameters">Thermal parameters</a></li><li><a href="#_data_parameters">Data parameters</a></li><li><a href="#_4he3he_thermochronometry"><sup>4</sup>He/<sup>3</sup>He Thermochronometry</a></li><li><a href="#_helium_thermochronometry">Helium thermochronometry</a></li><li><a href="#_apatite_fission_track">Apatite fission track</a></li><li><a href="#_other_thermochronometers">Other thermochronometers</a></li><li><a href="#_tectonic_parameters">Tectonic parameters</a></li><li><a href="#_output_parameters">Output parameters</a></li><li><a href="#_isostasy_parameters">Isostasy parameters</a></li><li><a href="#Inversion_parameters">Inversion parameters</a></li><li><a href="#_miscellaneous_flags">Miscellaneous flags</a></li></ul></li><li><a href="#_output">Output</a><ul class="sectlevel2"><li><a href="#_types_and_formats">Types and formats</a></li><li><a href="#_csv_files">CSV files</a><ul class="sectlevel3"><li><a href="#_ages_files">Ages files</a></li><li><a href="#_comparisons_with_data">Comparisons with data</a></li><li><a href="#_time_temperature_paths">Time temperature paths</a></li><li><a href="#_eroded_volumes">Eroded volumes</a></li></ul></li><li><a href="#_vtk_files">VTK files</a></li><li><a href="#_bin_files">BIN files</a></li><li><a href="#_log_file">Log file</a></li></ul></li><li><a href="#_feeding_data_to_pecube">Feeding data to Pecube</a><ul class="sectlevel2"><li><a href="#_conventions">Conventions</a></li><li><a href="#_data_types">Data types</a><ul class="sectlevel3"><li><a href="#_a_files">A_files</a></li><li><a href="#_ftl_files">FTL_files</a></li><li><a href="#_th_files">TH_files</a></li><li><a href="#_43_files">43_files</a></li></ul></li><li><a href="#_checking_the_data">Checking the data</a></li></ul></li><li><a href="#_inversion">Inversion</a><ul class="sectlevel2"><li><a href="#_parameters_to_invert_for">Parameters to invert for</a></li><li><a href="#_misfit_function">Misfit function</a></li><li><a href="#_na_behaviour">NA behaviour</a></li><li><a href="#_inversion_results">Inversion results</a></li></ul></li><li><a href="#_examples">Examples</a><ul class="sectlevel2"><li><a href="#_exmp1">EXMP1</a></li><li><a href="#_exmp2">EXMP2</a></li><li><a href="#EXMP3">EXMP3</a></li><li><a href="#_exmp4">EXMP4</a></li><li><a href="#EXMP5">EXMP5</a></li><li><a href="#_exmp6">EXMP6</a></li><li><a href="#_exmp7">EXMP7</a></li><li><a href="#_exmp8">EXMP8</a></li><li><a href="#_exmp9">EXMP9</a></li></ul></li></ul>
+<ul class="sectlevel1"><li><a href="#_getting_started">Getting started</a></li><li><a href="#_installation">Installation</a></li><li><a href="#_running_pecube">Running <strong>Pecube</strong></a><ul class="sectlevel2"><li><a href="#_pecube">PECUBE</a></li><li><a href="#_mpi_version">MPI version</a></li><li><a href="#_vtk_postprocessor">VTK Postprocessor</a></li><li><a href="#_input_file_tester">Input file tester</a></li></ul></li><li><a href="#_file_structure">File structure</a><ul class="sectlevel2"><li><a href="#_bin">bin</a></li><li><a href="#_src">src</a></li><li><a href="#_tools">tools</a></li><li><a href="#_docs">docs</a></li><li><a href="#_tmp">tmp</a></li><li><a href="#_project_folders">project folders</a></li><li><a href="#_topo">topo</a></li></ul></li><li><a href="#_main_input_file">Main input file</a><ul class="sectlevel2"><li><a href="#_topography_parameters">Topography parameters</a></li><li><a href="#_time_evolution_parameters">Time evolution parameters</a></li><li><a href="#_thermal_parameters">Thermal parameters</a></li><li><a href="#_data_parameters">Data parameters</a></li><li><a href="#_4he3he_thermochronometry"><sup>4</sup>He/<sup>3</sup>He Thermochronometry</a></li><li><a href="#_helium_thermochronometry">Helium thermochronometry</a></li><li><a href="#_apatite_fission_track">Apatite fission track</a></li><li><a href="#_other_thermochronometers">Other thermochronometers</a></li><li><a href="#_tectonic_parameters">Tectonic parameters</a></li><li><a href="#_output_parameters">Output parameters</a></li><li><a href="#_isostasy_parameters">Isostasy parameters</a></li><li><a href="#Inversion_parameters">Inversion parameters</a></li><li><a href="#_miscellaneous_flags">Miscellaneous flags</a></li></ul></li><li><a href="#_output">Output</a><ul class="sectlevel2"><li><a href="#_types_and_formats">Types and formats</a></li><li><a href="#_csv_files">CSV files</a><ul class="sectlevel3"><li><a href="#_ages_files">Ages files</a></li><li><a href="#_comparisons_with_data">Comparisons with data</a></li><li><a href="#_time_temperature_paths">Time temperature paths</a></li><li><a href="#_eroded_volumes">Eroded volumes</a></li></ul></li><li><a href="#_vtk_files">VTK files</a></li><li><a href="#_bin_files">BIN files</a></li><li><a href="#_log_file">Log file</a></li></ul></li><li><a href="#_feeding_data_to_pecube">Feeding data to Pecube</a><ul class="sectlevel2"><li><a href="#_conventions">Conventions</a></li><li><a href="#_data_types">Data types</a><ul class="sectlevel3"><li><a href="#_a_files">A_files</a></li><li><a href="#_ftl_files">FTL_files</a></li><li><a href="#_th_files">TH_files</a></li><li><a href="#_43_files">43_files</a></li></ul></li><li><a href="#_checking_the_data">Checking the data</a></li></ul></li><li><a href="#_inversion">Inversion</a><ul class="sectlevel2"><li><a href="#_parameters_to_invert_for">Parameters to invert for</a></li><li><a href="#_misfit_function">Misfit function</a></li><li><a href="#_na_behaviour">NA behaviour</a></li><li><a href="#_inversion_results">Inversion results</a></li></ul></li><li><a href="#_examples">Examples</a><ul class="sectlevel2"><li><a href="#_exmp1">EXMP1</a></li><li><a href="#_exmp2">EXMP2</a></li><li><a href="#EXMP3">EXMP3</a></li><li><a href="#_exmp4">EXMP4</a></li><li><a href="#EXMP5">EXMP5</a></li><li><a href="#_exmp6">EXMP6</a></li><li><a href="#_exmp7_not_tested_requires_bug_fixes">EXMP7 (not tested - requires bug fixes)</a></li><li><a href="#_exmp8_not_tested_requires_bug_fixes">EXMP8 (not tested - requires bug fixes)</a></li><li><a href="#_exmp9">EXMP9</a></li></ul></li></ul>
 </div>
 </div>
 <div id="content">
@@ -474,7 +474,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <h2 id="_getting_started">Getting started</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>To run <strong>Pecube</strong>, you must use line-commands inside a shell or terminal window. <strong>Pecube</strong> does not have a fancy User Interface. To unlock all functionalities inside <strong>Pecube</strong>, you must also have installed Paraview, R, gfortran, gcc and mpi (in order of importance) on your computer. These are compilers and interpreters that are needed to transform the code and script files that are provided to you in the distribution file into executalbes. Executables have been created and included in the distribution that should allow you to run <strong>Pecube</strong> on a MacIntosch computer or a PC.</p>
+<p>To run <strong>Pecube</strong>, you must use line-commands inside a shell or terminal window. <strong>Pecube</strong> does not have a fancy User Interface. To unlock all functionalities inside <strong>Pecube</strong>, you must also have installed Paraview, R, gfortran, gcc and mpi (in order of importance) on your computer. These are compilers and interpreters that are needed to transform the code and script files that are provided to you in the distribution file into executalbes. Executables have been created and included in the distribution that should allow you to run <strong>Pecube</strong> on a Macintosch computer or a PC.</p>
 </div>
 <div class="paragraph">
 <p>To run <strong>Pecube</strong> on a Mac, simply go to the main <strong>Pecube</strong> folder and issue the following command:</p>
@@ -488,7 +488,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <p>This will execute a script that will perform a series of operations, including running <strong>Pecube</strong> from a default (or example) input file: <code>EXMP1/input/Pecube.in</code>. Once this operation is performed (it should take a few minutes on a reasonably fast computer), you can look at the output generated by <strong>Pecube</strong> in the <code>EXMP1/output</code> folder. You can open any of the <code>.vtk</code> files using Paraview. You can also open any of the <code>.csv</code> files in Excel or Number. They contain summary information of the <strong>Pecube</strong> run output you just performed.</p>
 </div>
 <div class="paragraph">
-<p>On a PC, you should execute the following comand:</p>
+<p>On a PC, you should execute the following command:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -598,7 +598,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </div>
 </div>
 <div class="paragraph">
-<p>where <code>$NAME</code> is the name of a project, i.e., a folder the user has created that contains at minima an <code>input</code> directory in which the main <strong>Pecube</strong> input file <code>Pecube.in</code> is stored. This will run the input file tester <code>bin/Test</code>, <strong>Pecube</strong> itself <code>bin/Pecube</code>, and the VTK post-processor <code>bin/Vtk</code>.</p>
+<p>where <code>$NAME</code> is the name of a project, i.e., a folder the user has created that contains at least an <code>input</code> directory in which the main <strong>Pecube</strong> input file <code>Pecube.in</code> is stored. This will run the input file tester <code>bin/Test</code>, <strong>Pecube</strong> itself <code>bin/Pecube</code>, and the VTK post-processor <code>bin/Vtk</code>.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -608,7 +608,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </td>
 <td class="content">
 <div class="paragraph">
-<p><code>$NAME</code>, the name of the project folder, is exactly 5 characters in length (like RUN01, NZ00A ot TEST1)</p>
+<p><code>$NAME</code>, the name of the project folder, is exactly 5 characters in length (like RUN01, NZ00A or TEST1)</p>
 </div>
 </td>
 </tr>
@@ -639,7 +639,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </td>
 <td class="content">
 <div class="paragraph">
-<p>The MPI version should only be use din <em>Inversion</em> mode as <strong>Pecube</strong> cannot take advantage of multi-processor architecture for a single run.</p>
+<p>The MPI version should only be used in <em>Inversion</em> mode as <strong>Pecube</strong> cannot take advantage of multi-processor architecture for a single run.</p>
 </div>
 </td>
 </tr>
@@ -682,7 +682,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </div>
 </div>
 <div class="paragraph">
-<p>The <code>bin</code> folder contains the executables produced at compilation and that need to be used to run <strong>Pecube</strong>. The <code>src</code> folder contains the FOrtran (and C) code. The <code>tools</code> folder contains a few tools such as <code>NA.R</code> the R-script used for displaying the results of inversions or <code>GenerateTimes.fio</code>, a Fortran code to generate file names in a sequence. The <code>docs</code> folder contains the documentation as well as all the elements needed to update it (figures and the <code>Pecube.adoc</code> file). The <code>tmp</code> folder contains intermediary files created during a <strong>Pecube</strong> run. It should not be changed/eroased. The <code>topo</code> folder shold contain the <code>Topo30</code> file that contains the global world topography (see section <a href="#TOPOGRAPHY">Topography parameters</a>) for details. The other folders correspond to distinct <strong>Pecube</strong> projects. You should create one folder per idea/dataset/location/etc.</p>
+<p>The <code>bin</code> folder contains the executables produced at compilation and that need to be used to run <strong>Pecube</strong>. The <code>src</code> folder contains the Fortran (and C) code. The <code>tools</code> folder contains a few tools such as <code>NA.R</code> the R-script used for displaying the results of inversions or <code>GenerateTimes.fio</code>, a Fortran code to generate file names in a sequence. The <code>docs</code> folder contains the documentation as well as all the elements needed to update it (figures and the <code>Pecube.adoc</code> file). The <code>tmp</code> folder contains intermediary files created during a <strong>Pecube</strong> run. It should not be changed/erased. The <code>topo</code> folder should contain the <code>Topo30</code> file that contains the global world topography (see section <a href="#TOPOGRAPHY">Topography parameters</a>) for details. The other folders correspond to distinct <strong>Pecube</strong> projects. You should create one folder per idea/dataset/location/etc.</p>
 </div>
 <div class="sect2">
 <h3 id="_bin">bin</h3>
@@ -695,7 +695,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <p>run.sh: used to run <strong>Pecube</strong></p>
 </li>
 <li>
-<p>crun.sh: used to compile <strong>Pecube</strong> and all its components AND run Peccube</p>
+<p>crun.sh: used to compile <strong>Pecube</strong> and all its components AND run Pecube</p>
 </li>
 <li>
 <p>compile.sh: used to compile <strong>Pecube</strong> and all its components</p>
@@ -713,7 +713,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </td>
 <td class="content">
 <div class="paragraph">
-<p>crun.sh and compile.sh will work ONLY if you have <code>gfortran</code>, <code>gcc</code> and <code>mpi</code> properlyt installed on your computer</p>
+<p>crun.sh and compile.sh will work ONLY if you have <code>gfortran</code>, <code>gcc</code> and <code>mpi</code> properly installed on your computer</p>
 </div>
 </td>
 </tr>
@@ -746,7 +746,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </td>
 <td class="content">
 <div class="paragraph">
-<p>Don’t forget that to run <strong>Pecube</strong> or to perform any operation, the corresponding command muyst be issued form the main <strong>Pecube</strong> folder</p>
+<p>Don’t forget that to run <strong>Pecube</strong> or to perform any operation, the corresponding command must be issued from the main <strong>Pecube</strong> folder</p>
 </div>
 </td>
 </tr>
@@ -756,7 +756,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div class="sect2">
 <h3 id="_src">src</h3>
 <div class="paragraph">
-<p>This folder contains the complete set of ForTran and C subroutines that make up <strong>Pecube</strong>. They are all necessary for the user to compile <strong>Pecube</strong>.</p>
+<p>This folder contains the complete set of Fortran and C subroutines that make up <strong>Pecube</strong>. They are all necessary for the user to compile <strong>Pecube</strong>.</p>
 </div>
 <div class="admonitionblock tip">
 <table>
@@ -851,7 +851,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </table>
 </div>
 <div class="paragraph">
-<p>The project folders may also contain a <code>data</code> folder that contains the data collected by the user and used to constrain a <strong>Pecube</strong> run. The <code>data</code> folder itself is made of subfolders of arbitrary name (not limited to 5 characters) that contains a series of data files. Only one of these sub-directories can be accessed/read in any given <strong>Pecube</strong> run/inversion and is specified by the <code>data_folder</code> parameter in the input file <code>Pecube.in</code>. The reason for creating this layer of subfolders is to allow the user to use different datasets or different combinaisons of datasets to perform different inversions using <strong>Pecube</strong>.</p>
+<p>The project folders may also contain a <code>data</code> folder that contains the data collected by the user and used to constrain a <strong>Pecube</strong> run. The <code>data</code> folder itself is made of subfolders of arbitrary name (not limited to 5 characters) that contains a series of data files. Only one of these sub-directories can be accessed/read in any given <strong>Pecube</strong> run/inversion and is specified by the <code>data_folder</code> parameter in the input file <code>Pecube.in</code>. The reason for creating this layer of subfolders is to allow the user to use different datasets or different combinations of datasets to perform different inversions using <strong>Pecube</strong>.</p>
 </div>
 <div class="paragraph">
 <p>For example, the user has performed an inversion using all the data from a series of files stored in the <code>data/dataset1</code> sub-folder. The user may wish to see how important a set Apatite Helium ages is in constraining the result of an inversion. For this the user creates a new subdirectory called <code>data/dataset2</code> in which all files from the <code>data/dataset1</code> sub-directory have been copied, EXCEPT for the file(s) containing the Apatite Helium ages. The user can then perform a new <strong>Pecube</strong> run or inversion by specifying <code>data_folder = dataset2</code> in the <code>Pecube.in</code> input file.</p>
@@ -902,7 +902,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <h2 id="_main_input_file">Main input file</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>Pecube</strong> input file <code>Pecube.in</code> contains all the directives and model parameter values needed for <strong>Pecube</strong> to perform a run, including the name of the topographic file (or DEM) and the name of the data folder where the data/observations to model are stored. it is stored in the <code>$RUN/input</code> directory/folder.</p>
+<p><strong>Pecube</strong> input file <code>Pecube.in</code> contains all the directives and model parameter values needed for <strong>Pecube</strong> to perform a run, including the name of the topographic file (or DEM) and the name of the data folder where the data/observations to model are stored. It is stored in the <code>$RUN/input</code> directory/folder.</p>
 </div>
 <div class="sect2">
 <h3 id="_topography_parameters"><a id="TOPOGRAPHY"></a>Topography parameters</h3>
@@ -928,7 +928,7 @@ The file should be in the <code>$RUN/data</code> directory and contain a single 
 <p>If <code>topo_file_name</code> is given the value <code>Nil</code>, the topography is assumed to be flat at elevation 0.</p>
 </li>
 <li>
-<p>If <code>topo_file_name</code> is given the value <code>Topo30</code>, the topography is automatically extracted from the global elevation database GTOPO30 (<code><a class="bare" href="https://dds.cr.usgs.gov/srtm/version2_1/SRTM30/srtm30_documentation.pdf">https://dds.cr.usgs.gov/srtm/version2_1/SRTM30/srtm30_documentation.pdf</a></code>). This option requires that you download the 1.8 GB file: <code><a class="bare" href="ftp://topex.ucsd.edu/pub/srtm30_plus/topo30/">ftp://topex.ucsd.edu/pub/srtm30_plus/topo30/</a></code>.</p>
+<p>If <code>topo_file_name</code> is given the value <code>Topo30</code>, the topography is automatically extracted from the global elevation database GTOPO30 (<code><a class="bare" href="https://web.archive.org/web/20200614025355/https://dds.cr.usgs.gov/srtm/version2_1/SRTM30/srtm30_documentation.pdf">https://web.archive.org/web/20200614025355/https://dds.cr.usgs.gov/srtm/version2_1/SRTM30/srtm30_documentation.pdf</a></code>). This option requires that you download the 1.8 GB file: <code><a class="bare" href="https://topex.ucsd.edu/pub/srtm30_plus/topo30/">https://topex.ucsd.edu/pub/srtm30_plus/topo30/</a></code>.</p>
 </li>
 <li>
 <p>if <code>topo_file_name</code> ends with a slash '/', it will be assumed to be a directory in which there is a collection of files containing the topography, <code>topo0</code> to <code>topon</code>, the uplift rate, <code>uplift0</code> to <code>upliftn</code>, and the surface temperature, <code>temp0</code> to <code>tempn</code>. The number of steps needed are set by <code>ntime</code>, i.e. <code>n = ntime + 1</code></p>
@@ -955,7 +955,7 @@ The file should be in the <code>$RUN/data</code> directory and contain a single 
 </td>
 <td class="content">
 <div class="paragraph">
-<p><code>nx</code> can only take integer values. The value you attribute to it MUST be an integer. Do not use <code>nx = 25.0</code> or even <code>nx = 25.</code> This will cause <strong>Pecube</strong> to crash. Note that this warning applies to all paameters that can only take integer values. To make sure that this problem does not affect you, a good habit is to avoid using a decimal point at the end of numbers if you don’t need it.</p>
+<p><code>nx</code> can only take integer values. The value you attribute to it MUST be an integer. Do not use <code>nx = 25.0</code> or even <code>nx = 25.</code> This will cause <strong>Pecube</strong> to crash. Note that this warning applies to all parameters that can only take integer values. To make sure that this problem does not affect you, a good habit is to avoid using a decimal point at the end of numbers if you don’t need it.</p>
 </div>
 </td>
 </tr>
@@ -1579,7 +1579,7 @@ end</code></pre>
 </dl>
 </div>
 <div class="paragraph">
-<p>Tectonic forcing is introduced in <strong>Pecube</strong> by setting a velocity field (relative to the base of the model that is assumed to remain fixed) or rock uplift/transport velocity that is then used in the heat transport equation. <strong>Pecube</strong> allows for two type of tectonic forcings: a “uniform” uplift, i.e. that can only vary as a bi-linear function of horizontal coordinates, and a velocity field corresponding to faults of a given geometry. The faults are planar and tri-dimensional but must all have the same strike (i.e. orientation of their ssurface expression). To define a fault, the use must specify the direction of that strike, as well as the width of the faults, by giving the lat-lon coordinates of two points, <code>X1</code> and <code>X2</code>. The geometry of these two points is shown in the following figure. <span class="image right"><img alt="Geomerty of faults" height="150" src="images/coordinatesystem.jpg" width="250"/></span></p>
+<p>Tectonic forcing is introduced in <strong>Pecube</strong> by setting a velocity field (relative to the base of the model that is assumed to remain fixed) or rock uplift/transport velocity that is then used in the heat transport equation. <strong>Pecube</strong> allows for two types of tectonic forcings: a “uniform” uplift, i.e. that can only vary as a bi-linear function of horizontal coordinates, and a velocity field corresponding to faults of a given geometry. The faults are planar and tri-dimensional but must all have the same strike (i.e. orientation of their surface expression). To define a fault, the use must specify the direction of that strike, as well as the width of the faults, by giving the lat-lon coordinates of two points, <code>X1</code> and <code>X2</code>. The geometry of these two points is shown in the following figure. <span class="image right"><img alt="Geometry of faults" height="150" src="images/coordinatesystem.jpg" width="250"/></span></p>
 </div>
 <div class="paragraph">
 <p>The vertical geometry of the faults is then specified by a number of <code>(r,s)</code> points that define segments of the faults. <code>r</code> is the horizontal coordinate perpendicular to the line defined by the two points <code>X1</code> and <code>X2</code>. <code>s</code> is the vertical coordinate (positive above the top surface, <code>z = 0</code>). Note that the direction of <code>r</code> is to the right of the line defined by going from <code>X1</code> to <code>X2</code>.</p>
@@ -1588,7 +1588,7 @@ end</code></pre>
 <p>Velocities are then calculated by assuming that the velocity vector parallel to each of the successive fault segments. In regions where two segments of the fault can be used to define the velocity, the average is used. This ensures mass conservation across fault segments.  <span class="image right"><img alt="Velocity field" height="400" src="images/segments.jpg" width="250"/></span></p>
 </div>
 <div class="paragraph">
-<p>The amplitude of the velocity can change through time for each fault. It is specified through a termporal history made of time intervls and velocity magnitude. The velocity amplitude provided by the user is the horizontal convergence velocity (or divergence velocity). If the velocity is positive, the fault is asumed to be normal; if the velocity is negative the fault is assumed to be a thrust.</p>
+<p>The amplitude of the velocity can change through time for each fault. It is specified through a temporal history made of time intervals and velocity magnitude. The velocity amplitude provided by the user is the horizontal convergence velocity (or divergence velocity). If the velocity is positive, the fault is asumed to be normal; if the velocity is negative the fault is assumed to be a thrust.</p>
 </div>
 <div class="paragraph">
 <p>Note that the order in which the <code>(r,s)</code> points are given is important: it determines on which side of the fault the velocity is calculated/applied. The rule is that the velocity is applied on the right-hand side of the fault (going from the first to the last point defining the segments of the fault). The two options are illustrated in the following figure for a thrust fault (negative velocity amplitude).</p>
@@ -1717,7 +1717,7 @@ end</code></pre>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>Setting an <code>r</code> or <code>s</code> coordinate value to a star value * implies that the the corresponding <code>r</code> or <code>s</code> value is equal to the previous <code>r</code> or <code>s</code> values, respecitvely.</p>
+<p>Setting an <code>r</code> or <code>s</code> coordinate value to a star value * implies that the the corresponding <code>r</code> or <code>s</code> value is equal to the previous <code>r</code> or <code>s</code> values, respectively.</p>
 </div>
 </td>
 </tr>
@@ -1747,7 +1747,7 @@ end</code></pre>
 </dd>
 <dt class="hdlist1"><code>time_start<strong><em>i</em></strong>_<strong><em>j</em></strong></code> (no default value)</dt>
 <dd>
-<p>Begining of time interval <strong><em>j</em></strong> (in Myr and geological time) for fault <strong><em>i</em></strong>.</p>
+<p>Beginning of time interval <strong><em>j</em></strong> (in Myr and geological time) for fault <strong><em>i</em></strong>.</p>
 </dd>
 </dl>
 </div>
@@ -1830,7 +1830,7 @@ end</code></pre>
 </dl>
 </div>
 <div class="paragraph">
-<p><strong>Pecube</strong> outputs the results of the computations in a variety of formats and files. A full descrition of the output from <strong>Pecube</strong> is given in section <a href="#Output">[Output]</a>. One of these outputs is the computed ages at all points of the surface/topographic grid. The number of these points can be quite large (10,0000 or more) and computation of all ages (i.e. for all thermochronometric systems) will take some time. The user might not be interested in all different types of ages; therefore options exists to restrict the number of thermochronologis systems being computed by <strong>Pecube</strong>.</p>
+<p><strong>Pecube</strong> outputs the results of the computations in a variety of formats and files. A full description of the output from <strong>Pecube</strong> is given in section <a href="#Output">[Output]</a>. One of these outputs is the computed ages at all points of the surface/topographic grid. The number of these points can be quite large (10,0000 or more) and computation of all ages (i.e. for all thermochronometric systems) will take some time. The user might not be interested in all different types of ages; therefore options exist to restrict the number of thermochronologic systems being computed by <strong>Pecube</strong>.</p>
 </div>
 <div class="dlist">
 <dl>
@@ -1872,7 +1872,7 @@ end</code></pre>
 </dd>
 <dt class="hdlist1"><code>debug</code> <em>(default = <code>0</code>)</em></dt>
 <dd>
-<p>Flag to impose debuging information to be sent to a log file (if set to 1)</p>
+<p>Flag to impose debugging information to be sent to a log file (if set to 1)</p>
 </dd>
 </dl>
 </div>
@@ -1948,7 +1948,7 @@ end</code></pre>
 <code>D w<sub><em>xxxx</em></sub> + D w<sub><em>xxyy</em></sub> + D w<sub><em>yyyy</em></sub> + (rhoa - rhoc) g w = rhoc g dh</code><br/>
 where <code>w</code> is the isostatic surface deflection, <code>x</code> and <code>y</code> are the spatial coordinates, <code>rhoa</code> and <code>rhoc</code> are the density of asthenospheric and crustal rocks, respectively, <code>g</code> is gravitational acceleration, <code>dh</code> is the amount of material begin eroded and or deposited, and <code>D</code> is the flexural parameter given by:<br/>
 <code>D = Y EET<sup><em>3</em></sup> / 12(1 - pr<sup><em>2</em></sup>)</code><br/>
-where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic plate thickness and <code>pr</code> Poisson’s ratio. <strong>Pecube</strong> uses an FFT (Fast Fourier Transform) method as described in Nunnes and (Nunn and Aires, 1988).</p>
+where <code>Y</code> is Young’s modulus, <code>EET</code> effective elastic plate thickness and <code>pr</code> Poisson’s ratio. <strong>Pecube</strong> uses an FFT (Fast Fourier Transform) method as described in Nunnes and (Nunn and Aires, 1988).</p>
 </div>
 </td>
 </tr>
@@ -2107,7 +2107,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </td>
 <td class="content">
 <div class="paragraph">
-<p>NA explores the parameter space by randomly generating sets of model parameters (one set per forward model run of <strong>Pecube</strong>). It performs this task a set number of times (or iterations) given by the parameter <code>maximum_number_of_iterations</code>. At the end of each iteration, NA constructs the Voronoi diagram around the points in parameter space that correspond to each model run (and set of parameters) performed during previous iterations. It will then select a finite number (<code>number_of_cells_to_resample</code>) of the best Voronoi cells (those that are charcterized by a small misfit function value) to resample in the next iteration. It will perform model runs (<code>sample_size_for_all_other_iterations</code> of them) by selecting model parameter sets that are contained in those Voronoi cells only. During the first iteration NA performs a set number of model runs (given by the parameter <code>sample_size_for_first_iteration</code>) corresponding to sets of parameters uniformly distributed in the entire parameter space.</p>
+<p>NA explores the parameter space by randomly generating sets of model parameters (one set per forward model run of <strong>Pecube</strong>). It performs this task a set number of times (or iterations) given by the parameter <code>maximum_number_of_iterations</code>. At the end of each iteration, NA constructs the Voronoi diagram around the points in parameter space that correspond to each model run (and set of parameters) performed during previous iterations. It will then select a finite number (<code>number_of_cells_to_resample</code>) of the best Voronoi cells (those that are characterized by a small misfit function value) to resample in the next iteration. It will perform model runs (<code>sample_size_for_all_other_iterations</code> of them) by selecting model parameter sets that are contained in those Voronoi cells only. During the first iteration NA performs a set number of model runs (given by the parameter <code>sample_size_for_first_iteration</code>) corresponding to sets of parameters uniformly distributed in the entire parameter space.</p>
 </div>
 </td>
 </tr>
@@ -2125,7 +2125,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </dd>
 <dt class="hdlist1"><code>number_of_cells_to_resample</code> <em>(default = <code>4</code>)</em></dt>
 <dd>
-<p>Number of Voronoi cells that will be resampled uniformly during any given iteration (except the first one). Those Voronoi cells are selected to be those that are charcaterized by the smallest misfit values..</p>
+<p>Number of Voronoi cells that will be resampled uniformly during any given iteration (except the first one). Those Voronoi cells are selected to be those that are characterized by the smallest misfit values..</p>
 </dd>
 <dt class="hdlist1"><code>misfit_weight_AGE</code> <em>(default = <code>1</code>)</em></dt>
 <dd>
@@ -2268,7 +2268,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </ul>
 </div>
 <div class="paragraph">
-<p>These outputs are stored under verious formats:</p>
+<p>These outputs are stored under various formats:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -2360,7 +2360,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <div class="sect3">
 <h4 id="_comparisons_with_data">Comparisons with data</h4>
 <div class="paragraph">
-<p><strong>Pecube</strong> other main purpose is to compare its preditions to data. If the user provides data, <strong>Pecube</strong> will automatically predict this data. It will also generate several output files that compare predicted to observed ages, thermal histories, 43He or TL data. These are called:</p>
+<p><strong>Pecube</strong> other main purpose is to compare its predictions to data. If the user provides data, <strong>Pecube</strong> will automatically predict this data. It will also generate several output files that compare predicted to observed ages, thermal histories, 43He or TL data. These are called:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -2441,10 +2441,10 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <p>four columns and as many rows as there are time intervals</p>
 </li>
 <li>
-<p>the first two colums are the start and end of each time interval in Myr</p>
+<p>the first two columns are the start and end of each time interval in Myr</p>
 </li>
 <li>
-<p>the thrid column is the flux or volume per unit time in km<sup>3</sup>/Myr</p>
+<p>the third column is the flux or volume per unit time in km<sup>3</sup>/Myr</p>
 </li>
 <li>
 <p>the fourth column is the cumulative eroded volume in km<sup>3</sup></p>
@@ -2494,7 +2494,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </td>
 <td class="content">
 <div class="paragraph">
-<p>The <code>.vtk</code> files are not generated by <strong>Pecube</strong> <em>per se</em> but by two other programs called <code>Test</code> and <code>Vtk</code> that are stored in binary form in the <code>bin</code> folder. These programs are automatically called when the user issues a <code>bin/run.sh $RUN</code> command, where $RUN is the name of the project being run. They can also be used individually by issuing one the the two following commands:</p>
+<p>The <code>.vtk</code> files are not generated by <strong>Pecube</strong> <em>per se</em> but by two other programs called <code>Test</code> and <code>Vtk</code> that are stored in binary form in the <code>bin</code> folder. These programs are automatically called when the user issues a <code>bin/run.sh $RUN</code> command, where $RUN is the name of the project being run. They can also be used individually by issuing one the two following commands:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -2524,7 +2524,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </td>
 <td class="content">
 <div class="paragraph">
-<p>Paraview is a very powerful yet free software that is widely used to represent scietific data in 3D. The author strongly recommends to <strong>Pecube</strong> users to learn the basics of Paraview as well as a=some of its advanced features to analyse <strong>Pecube</strong> predictions in details.</p>
+<p>Paraview is a very powerful yet free software that is widely used to represent scientific data in 3D. The author strongly recommends to <strong>Pecube</strong> users to learn the basics of Paraview as well as a=some of its advanced features to analyse <strong>Pecube</strong> predictions in details.</p>
 </div>
 </td>
 </tr>
@@ -2534,7 +2534,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <div class="sect2">
 <h3 id="_bin_files">BIN files</h3>
 <div class="paragraph">
-<p>Everytime <strong>Pecube</strong> runs it generates two binary output files that are used for post-processing. Note that this does not apply when <strong>Pecube</strong> is run in <em>Inversion</em> mode. These two files are called <code>Pecube.out</code> and <code>Ages.out</code> and are stored in the <code>output</code> folder. The first one contains the complete temperature history computed by <strong>Pecube</strong>, as well as the surface geometry and the velocity used to copmute the thermal histories. The second contains the ages as computed by <strong>Pecube</strong>.</p>
+<p>Everytime <strong>Pecube</strong> runs it generates two binary output files that are used for post-processing. Note that this does not apply when <strong>Pecube</strong> is run in <em>Inversion</em> mode. These two files are called <code>Pecube.out</code> and <code>Ages.out</code> and are stored in the <code>output</code> folder. The first one contains the complete temperature history computed by <strong>Pecube</strong>, as well as the surface geometry and the velocity used to compute the thermal histories. The second contains the ages as computed by <strong>Pecube</strong>.</p>
 </div>
 <div class="admonitionblock tip">
 <table>
@@ -2586,7 +2586,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </table>
 </div>
 <div class="paragraph">
-<p>All data files must be stored inside one sub-folder in the <code>data</code> folder. The name of the subfolder is passed to <strong>Pecube</strong> through the <code>Pecube.in</code> input file under the tag/name <code>data_folder</code>. The user can create more than one data subfolder to group the various datafiles in intended combinaisons. There are five different types of data files, age datafiles (A_files), fission track length data files (FTL_files), thermal histories data files (TH_files), <sup>43</sup>He datafiles (43_files) and thermoluminescence datafiles (TL_files).</p>
+<p>All data files must be stored inside one sub-folder in the <code>data</code> folder. The name of the subfolder is passed to <strong>Pecube</strong> through the <code>Pecube.in</code> input file under the tag/name <code>data_folder</code>. The user can create more than one data subfolder to group the various datafiles in intended combinations. There are five different types of data files, age datafiles (A_files), fission track length data files (FTL_files), thermal histories data files (TH_files), <sup>43</sup>He datafiles (43_files) and thermoluminescence datafiles (TL_files).</p>
 </div>
 <div class="sect2">
 <h3 id="_conventions">Conventions</h3>
@@ -2601,7 +2601,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </td>
 <td class="content">
 <div class="paragraph">
-<p>French users are warned that Excel (or Numbers) export data in <code>.csv</code> format that are not comma separated but semi-colon separated because the comma is used in the numbers themselves (to separate the fractional part from the integer part of the number). This will not work with <strong>Pecube</strong> which expects COMMA separated data with a dot <code>.</code> used for decimal numbers. French users will therefore need to modify their input data to make them conpatible with <strong>Pecube</strong>. For this we suggest to run a simple sed command that will do the job on a French <code>.csv</code> file named <code>French.csv</code> that is transformed into a US/English <code>.csv</code> file named <code>English.csv</code> :</p>
+<p>French users are warned that Excel (or Numbers) export data in <code>.csv</code> format that are not comma separated but semi-colon separated because the comma is used in the numbers themselves (to separate the fractional part from the integer part of the number). This will not work with <strong>Pecube</strong> which expects COMMA separated data with a dot <code>.</code> used for decimal numbers. French users will therefore need to modify their input data to make them compatible with <strong>Pecube</strong>. For this we suggest to run a simple sed command that will do the job on a French <code>.csv</code> file named <code>French.csv</code> that is transformed into a US/English <code>.csv</code> file named <code>English.csv</code> :</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -2613,7 +2613,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </table>
 </div>
 <div class="paragraph">
-<p>To recognize data file types and the data inside the files, <strong>Pecube</strong> does not use data file names, but the tags/labels of the columns inside the files. For example, any data/sample in any file must contain a colum names <strong>SAMPLE</strong> and two other columns names <strong>LON</strong> and <strong>LAT</strong>. Apatite Helium ages are stored in a column named <strong>AHE</strong> and their uncertainties in <strong>DAHE</strong>.</p>
+<p>To recognize data file types and the data inside the files, <strong>Pecube</strong> does not use data file names, but the tags/labels of the columns inside the files. For example, any data/sample in any file must contain a column named <strong>SAMPLE</strong> and two other columns named <strong>LON</strong> and <strong>LAT</strong>. Apatite Helium ages are stored in a column named <strong>AHE</strong> and their uncertainties in <strong>DAHE</strong>.</p>
 </div>
 <div class="paragraph">
 <p>The convention is that the capitalization of the tag does not matter, i.e., <strong>ahe</strong> is equivalent to <strong>AHe</strong> or to <strong>AHE</strong>.</p>
@@ -2622,10 +2622,10 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <p>The order of the columns (or tags) does not matter. The first column can be the sample name, but it does not have to be.</p>
 </div>
 <div class="paragraph">
-<p>Some colums can be empty and some lines can be empty.</p>
+<p>Some columns can be empty and some lines can be empty.</p>
 </div>
 <div class="paragraph">
-<p>Some columns may contain data that is not meaningful for <strong>Pecube</strong>; they will not be read but should not interfere with the meaningful information. Avoid, however, cluttering your <code>.csv</code> data files with useless information that increases the chance that your data be not read appropriately by Peube.</p>
+<p>Some columns may contain data that is not meaningful for <strong>Pecube</strong>; they will not be read but should not interfere with the meaningful information. Avoid, however, cluttering your <code>.csv</code> data files with useless information that increases the chance that your data be not read appropriately by Pecube.</p>
 </div>
 <div class="admonitionblock warning">
 <table>
@@ -3786,7 +3786,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <div class="sect2">
 <h3 id="_checking_the_data">Checking the data</h3>
 <div class="paragraph">
-<p><strong>Pecube</strong> performs a series of simple check on the data. First it discards the points that are not located within the <strong>Pecube</strong> domain (defined by the geometry of the topographic file or DEM). It then looks for inconsistencies in the data such as a thermal hitory that has no temperature column, or a data point that it cannot locate because it has no longitude or latitude. Samples that do not have a sample name are not considered either.</p>
+<p><strong>Pecube</strong> performs a series of simple check on the data. First it discards the points that are not located within the <strong>Pecube</strong> domain (defined by the geometry of the topographic file or DEM). It then looks for inconsistencies in the data such as a thermal history that has no temperature column, or a data point that it cannot locate because it has no longitude or latitude. Samples that do not have a sample name are not considered either.</p>
 </div>
 <div class="paragraph">
 <p>If <strong>Pecube</strong> detects an error it will interrupt the run and send an error message. If <strong>Pecube</strong> notice a non-fatal inconsistency in the data it will report it in a file called <code>data_folder_Message.txt</code> (where <code>data_folder</code> is the name of the data_folder specified in the input file) stored in the <code>data</code> folder.</p>
@@ -3798,10 +3798,10 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <h2 id="_inversion"><a id="Inversion"></a>Inversion</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>Pecube</strong> can be used in <em>Inversion</em> mode to explore/find the value of seleceted parameters that produce ages that best fit observations/data provided by the user. The <em>Inversion</em> mode makes use of the Neighbourhood Algorithm (NA) developed by Malcolm Sambridge (Sambridge, 1999a, 1999b).</p>
+<p><strong>Pecube</strong> can be used in <em>Inversion</em> mode to explore/find the value of selected parameters that produce ages that best fit observations/data provided by the user. The <em>Inversion</em> mode makes use of the Neighbourhood Algorithm (NA) developed by Malcolm Sambridge (Sambridge, 1999a, 1999b).</p>
 </div>
 <div class="paragraph">
-<p>NA explores the parameter space by randomly generating sets of model parameters (one set per forward model run of <strong>Pecube</strong>). It performs this task a set number of times (or iterations). At the end of each iteration, NA constructs the Voronoi diagram around the points in parameter space that correspond to each model run (and set of parameters) performed during previous iterations. It will then select a finite number of the best Voronoi cells (those that are charcterized by a small value of the misfit function) to resample in the next iteration. It will perform model runs by selecting model parameter sets that are contained in those Voronoi cells only. During the first iteration NA performs a set number of model runs corresponding to sets of parameters uniformly distributed in the entire parameter space.</p>
+<p>NA explores the parameter space by randomly generating sets of model parameters (one set per forward model run of <strong>Pecube</strong>). It performs this task a set number of times (or iterations). At the end of each iteration, NA constructs the Voronoi diagram around the points in parameter space that correspond to each model run (and set of parameters) performed during previous iterations. It will then select a finite number of the best Voronoi cells (those that are characterized by a small value of the misfit function) to resample in the next iteration. It will perform model runs by selecting model parameter sets that are contained in those Voronoi cells only. During the first iteration NA performs a set number of model runs corresponding to sets of parameters uniformly distributed in the entire parameter space.</p>
 </div>
 <div class="paragraph">
 <p>NA explores parameter space in order to minimize a misfit function that measures the difference between observations and predictions. This function is made up of various components that are added to each other and correspond to different types of data/observations.</p>
@@ -3814,7 +3814,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </td>
 <td class="content">
 <div class="paragraph">
-<p>Using <strong>Pecube</strong> in <em>Inversion</em> mode implies that it is provided with data that <strong>Pecube</strong> will attempt to match by searching through parameter space (using NA). There is no point in performing an inversion if no data is provided to <strong>Pecube</strong>. Note, however, that synthetic ages can be provided to <strong>Pecube</strong> to peform an inversion. This is a way to estimate the quality/quantity of data that is necessary to verify/discard a proposed scenario.</p>
+<p>Using <strong>Pecube</strong> in <em>Inversion</em> mode implies that it is provided with data that <strong>Pecube</strong> will attempt to match by searching through parameter space (using NA). There is no point in performing an inversion if no data is provided to <strong>Pecube</strong>. Note, however, that synthetic ages can be provided to <strong>Pecube</strong> to perform an inversion. This is a way to estimate the quality/quantity of data that is necessary to verify/discard a proposed scenario.</p>
 </div>
 </td>
 </tr>
@@ -3849,10 +3849,10 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <div class="ulist">
 <ul>
 <li>
-<p>Some parameters appear as a series of numbers, such as the various times in the topographic or velocity history, or the successive coordinates of the points defining a fault geometry. In these situations, the user can use a star <code>*</code> instead of a time or coordinate value. This instructs NA to set the range for this parameter to be whatever value NA has selected for the previous value in the series and/or the next one. This of course does not apply for the first or last unmber in the series.</p>
+<p>Some parameters appear as a series of numbers, such as the various times in the topographic or velocity history, or the successive coordinates of the points defining a fault geometry. In these situations, the user can use a star <code>*</code> instead of a time or coordinate value. This instructs NA to set the range for this parameter to be whatever value NA has selected for the previous value in the series and/or the next one. This of course does not apply for the first or last number in the series.</p>
 </li>
 <li>
-<p>Note that this causes a strong correlation between two (or more) of the parameters NA is inverted for. This has soncequences for the way you shold interpret the outcome/result of the inversion.</p>
+<p>Note that this causes a strong correlation between two (or more) of the parameters NA is inverted for. This has consequences for the way you should interpret the outcome/result of the inversion.</p>
 </li>
 </ul>
 </div>
@@ -3940,10 +3940,10 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <p>that the user should consider limiting the cost of a single forward model run: for this the user should consider increasing the value of the stride parameter (<code>nskip</code>) to lower the horizontal resolution used in <strong>Pecube</strong>; the user should also consider decreasing the value of the vertical spatial resolution (<code>nz</code>); to help the user, all flags selecting which ages to calculate at the horizontal grid points are automatically turned off (i.e. set to 0);</p>
 </li>
 <li>
-<p>that the user should try to limit the number of forward model runs performed during the inversion: for this the user should consider minimizinfg the number of model parameters to invert for; this is because the number of points necessary to sample a space of dimension <code>N</code> increases almost exponentially with the diemension <code>N</code>; NA is recommended for highly nonlinear problem having a relatively small number of parameters (&lt;10);</p>
+<p>that the user should try to limit the number of forward model runs performed during the inversion: for this the user should consider minimizing the number of model parameters to invert for; this is because the number of points necessary to sample a space of dimension <code>N</code> increases almost exponentially with the dimension <code>N</code>; NA is recommended for highly nonlinear problem having a relatively small number of parameters (&lt;10);</p>
 </li>
 <li>
-<p>that the user should try to use a multi-processors/cores machine: we provide the user with a version of <strong>Pecube</strong> that is optimized for running on a multi processor machine by makeing of MPI (Message Passing Interface); to use this feature, the user have a purposedly compiled version of <strong>Pecube</strong> or create it by issuing the <code>make MPI</code> command; this requires that the adequate libraries and compiler options have been installed on the computer.</p>
+<p>that the user should try to use a multi-processors/cores machine: we provide the user with a version of <strong>Pecube</strong> that is optimized for running on a multi processor machine by makeing of MPI (Message Passing Interface); to use this feature, the user have a purposely compiled version of <strong>Pecube</strong> or create it by issuing the <code>make MPI</code> command; this requires that the adequate libraries and compiler options have been installed on the computer.</p>
 </li>
 <li>
 <p>Further description on how to setup NA can be found in: <a class="bare" href="https://egusphere.copernicus.org/preprints/2026/egusphere-2026-2508/">https://egusphere.copernicus.org/preprints/2026/egusphere-2026-2508/</a></p>
@@ -3954,7 +3954,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <div class="sect2">
 <h3 id="_inversion_results">Inversion results</h3>
 <div class="paragraph">
-<p>The results of the inversion are written to a series of files stored in the <code>NA</code> folder. The main output  is saved at the end of the <strong>Pecube</strong> inversion in the file <code>NA_results.csv</code> which contains <code>nparam + 1</code> columns where <code>nparams</code> is the number of parameters inverted for. The first colum contains the value of the misfit and the others the corresponding values of the model parameters.</p>
+<p>The results of the inversion are written to a series of files stored in the <code>NA</code> folder. The main output  is saved at the end of the <strong>Pecube</strong> inversion in the file <code>NA_results.csv</code> which contains <code>nparam + 1</code> columns where <code>nparams</code> is the number of parameters inverted for. The first column contains the value of the misfit and the others the corresponding values of the model parameters.</p>
 </div>
 <div class="paragraph">
 <p>Another similar file is stored in the <code>NA</code> folder. It is called <code>NA_int_res.csv</code> and contains the same information as that contained in <code>NA_results.csv</code> but is updated in real time during the inversion run. It is possible that this file be corrupted when <strong>Pecube</strong> runs in <em>Inversion</em> mode using multiple processors/cores. This is the reason the other file <code>NA_results.csv</code> is created at the end of the inversion.</p>
@@ -3980,7 +3980,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <p>Alternatively, we suggest to the user to use the second part of Malcolm Sambridge’s software package that builds from the model run a more sophisticated statistical information, such as a probability Density Function for each of the model parameters <strong>Pecube</strong> has inverted the observations for. Malcolm Sambridge’s second piece of software reads the <code>NA.nad</code> file that has also been generated by the <strong>Pecube</strong> + NA run.</p>
 </div>
 <div class="paragraph">
-<p>When run in <em>Inversion</em> mode, <strong>Pecube</strong> issues a single line to the screen per model run. It contains the misfit value and th ecorresponding model parameter values. All other information is removed.</p>
+<p>When run in <em>Inversion</em> mode, <strong>Pecube</strong> issues a single line to the screen per model run. It contains the misfit value and the corresponding model parameter values. All other information is removed.</p>
 </div>
 </div>
 </div>
@@ -3991,21 +3991,21 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <div class="sect2">
 <h3 id="_exmp1">EXMP1</h3>
 <div class="paragraph">
-<p>In this first example <a href="input/EXMP1.html">Pecube.in</a>, we perform a simple experiment using a flat surface topography (no <code>topo_file_name</code> is specified). The grid is of dimension 21x21 kilometers (approximately) as the default grid spacings <code>dlon = 0.0083333</code> and <code>dlat = 0.0083333</code> are used. The experiment goes for 10 million years as specified by <code>time_topo1 = 10</code>. We impose a uniform uplift <code>npoint = -1</code> set to <code>velo1_1 = 2</code> over the complete experiment time, i.e. from <code>time_start1_1 = 10</code> to <code>time_end1_</code> = 0`.</p>
+<p>In this first example <a href="input/EXMP1.html">Pecube.in</a>, we perform a simple experiment using a flat surface topography (no <code>topo_file_name</code> is specified). The grid is of dimension 21x21 kilometers (approximately) as the default grid spacings <code>dlon = 0.0083333</code> and <code>dlat = 0.0083333</code> are used. The experiment goes for 50 million years as specified by <code>time_topo1 = 50</code>. We impose a uniform uplift <code>npoint = -1</code> with the 3 stages of exhumation rates set to <code>velo1_1 = 1</code> (km/Myr) from 50 to 40 Ma <code>velo1_2 = 0</code> (km/Myr) from 40 to 5 Ma, and <code>velo1_3 = 0.5</code> (km/Myr). This exhumation scenario leads to a 3-stage cooling history where sample rapidly cools from 250 to 50 °C temperature from 50 to 40 Ma, remains at 50 °C from 40 to 5 Ma, and then cools again from 50 to lower temperatures from 5 Ma onwards.</p>
 </div>
 <div class="paragraph">
-<p>The predcited Apatite Helium age is 0.84 Ma and the T-t or Temperature-time path for a particle in the middle of the model is shown in the following figure. To extract that information, we introduced a "fake" data file that only contains one point of which the lcatitude and longitude only are specified and set <code>save_PTT_paths = 1</code>. We see the exponential shape of the Tt path which simply reflects the exponentional geotherm being established by the finite advection of rocks through th eupper fixed surface. This is due to the finite value of the "Peclet" number (<code>Pe = vL/k</code>) where <code>v</code> is the exhumation velocity, <code>L</code> the thickness of the layer being exhumed and <code>k</code> the thermal diffusivity. In this example, <code>v = 2 km/Myr</code>, <code>L = 35km</code> and <code>k = 25 km<sup>2</sup>/Myr</code>, such that <code>Pe = 2*35/25 = 2.8</code>.</p>
+<p>We assume a set of synthetic AHe single-grain observations with effective uranium content ranging from 5 ppm to 200 ppm. Kinetic values are predicted from U and Th content using the RDAAM model (Flowers et al., 2009). The Apatite Helium age range from 12 to 35 Ma (b) and the T-t or Temperature-time path for a particle in the middle of the model is shown in the following figure (a). <sup>4</sup>He/<sup>3</sup>He thermochronometry is applied on synthetic grains 1 and 10 (i.e., eU = 5 ppm and 200 ppm, respectively). The resulting spectra are shown in Figure (c) and the correponding age profiles in Figure (d). The lower eU content, sample 1, shows a more diffusive profile than sample 10 in agreement with more loss of Helium as the sample remained at 50°C for 35 Myr. Sample 10, with higher eU content, is more retentive for helium due to the presence of radiation damages. In step age profiles the age intercepting the y-axis is the time since the cessation of diffusion. Notice how each profile plateaus to its bulk AHe age. To extract that information, we introduced a "fake" data file that  contains information on the set of single-grain data and set <code>save_PTT_paths = 1</code>. .</p>
 </div>
 <div class="imageblock text-center">
 <div class="content">
-<img alt="Tt-path extracted from **Pecube**" height="300" src="images/Ttpath.jpg" width="500"/>
+<img alt="Tt-path (a) and date versus eU prediction (b) extracted from **Pecube**" height="400" src="images/EXMP1.png" width="700"/>
 </div>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_exmp2">EXMP2</h3>
 <div class="paragraph">
-<p>In this second example <a href="input/EXMP2.html">Pecube.in</a>, we use a finite amplitude topography arbitrarily extracted from the global topographic database <code>topo30</code> at the locatino of Kings Canyon in the Sierra Nevada of Souther California. For this we specify the latitude and longitude of the bottom left corner of the area of interest and cut out a sqaure of dimensions 60x60 km approximately.</p>
+<p>In this second example <a href="input/EXMP2.html">Pecube.in</a>, we use a finite amplitude topography arbitrarily extracted from the global topographic database (OpenTopography, see online documentation: <code><a class="bare" href="https://pecubegui-doc.readthedocs.io/en/latest/Usage.html#topography-tab">https://pecubegui-doc.readthedocs.io/en/latest/Usage.html#topography-tab</a></code>) at the location of Kings Canyon in the Sierra Nevada of Southern California. For this we specify the latitude and longitude of the bottom left corner of the area of interest and cut out a square of dimensions 60x60 km approximately.</p>
 </div>
 <div class="paragraph">
 <p>The results are shown as two plots of the resulting Apatite Helium ages, one assuming that the topography remains constant through time <a href="input/EXMP2.html">Pecube.in</a>, the other that the topography amplitude has decreased from 3 times its present-day amplitude at 10 Ma to its present-day amplitude at 0 Ma <a href="input/EXMP2b.html">Pecube.in</a>. This is imposed by changing the <code>amplification1</code> to 1 or 3, respectively. In the first case we see a strong positive age-elevation relationship at all wavelengths. In the second case we see a strong negative age-elevation relationship at the longest wavelengths of the topography and a positive age-elevation relationship at short wavelength. See Braun (Terra Nova, 2002) for further explanation of this behaviour.</p>
@@ -4038,13 +4038,13 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <div class="sect2">
 <h3 id="EXMP3">EXMP3</h3>
 <div class="paragraph">
-<p>This example <a href="input/EXMP3.html">Pecube.in</a> is very similar to the previous one, except that the topographic history is more complex, i.e. made up of more than one step. There are three steps, one that starts at 90 Ma when the topography is 3 times higher than present-day, one that starts at 70 Ma when the topography is still 3 times higher than today. This represents the tectonically active phase. We then impose that the relief disappears completely over the interval starting at 70 Ma and finishing at 5 Ma to form a flat plateau at 1 km elevation. Finally the topography is recreated (to its present-day value) in the last 5 Ma to mimic an erosional response to a climate change, for example (by setting <code>offset3 = 1</code>). The velocity field is relatively fast (1 km/Myr) during the tectonic phase (between 90 and 70 Ma). Them much slower, i.e. 0.04 km/Myr, during the interval (70-5 Ma).</p>
+<p>This example <a href="input/EXMP3.html">Pecube.in</a> is very similar to the previous one, except that the topographic history is more complex, i.e. made up of more than one step. There are three steps, one that starts at 90 Ma when the topography is 3 times higher than present-day, one that starts at 70 Ma when the topography is still 3 times higher than today. This represents the tectonically active phase. We then impose that the relief disappears completely over the interval starting at 70 Ma and finishing at 5 Ma to form a flat plateau at 1 km elevation. Finally the topography is recreated (to its present-day value) in the last 5 Ma to mimic an erosional response to a climate change, for example (by setting <code>offset3 = 1</code>). The velocity field is relatively fast (1 km/Myr) during the tectonic phase (between 90 and 70 Ma). Then much slower, i.e. 0.04 km/Myr, during the interval (70-5 Ma).</p>
 </div>
 <div class="paragraph">
 <p>Note that <code>nskip = 2</code> to force <strong>Pecube</strong> to use half the resolution (in each direction) of the input DEM. In fact, <strong>Pecube</strong> only uses every second point in the DEM (in both directions). Note also the use of a start * to impose that the time of the start of the second interval of the velocity scenario is equal to the time of the end of the first interval.</p>
 </div>
 <div class="paragraph">
-<p>The resulting topography, Apatite Helium ages and 3D temperature structure ar eshown in the following figure. It shows the evolution of the topography, as imposed, the very large variation in ages a the end of the model run, as well as the advection of the isotherms during the tectonic phase.</p>
+<p>The resulting topography, Apatite Helium ages and 3D temperature structure are shown in the following figure. It shows the evolution of the topography, as imposed, the very large variation in ages a the end of the model run, as well as the advection of the isotherms during the tectonic phase.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -4137,7 +4137,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <div class="sect2">
 <h3 id="_exmp6">EXMP6</h3>
 <div class="paragraph">
-<p>In this example, we will try to improve the fit to data obtained in <a href="#EXMP5">EXMP5</a>. For this we will use <strong>Pecube</strong> in <em>Inversion</em> mode. To achieve this, all that is needed is to replace one of several of the model parameters in the <a href="input/EXMP7.html">Pecube.in</a> file by a range. A range is specified by giving two numbers/values separated by a colon ":" rather than a single number/value. Here we will attempt to improve the fit to data by inverting for the exhymation rate in the second, slow phase of exhumation and the time at which that pahse starts (<code>time_start1_2</code>). We would like however the timing of the topographic scenario (defined by the <code>time_topoi</code> parameters). To achieve this, we synchronize the timing by specifying <code>time_start1_2 = time_topo2</code> in the input file and specify a range for the <code>time_topo2</code> parameter, in this case <code>time_topo2 = 70:100</code>.</p>
+<p>In this example, we will try to improve the fit to data obtained in <a href="#EXMP5">EXMP5</a>. For this we will use <strong>Pecube</strong> in <em>Inversion</em> mode. To achieve this, all that is needed is to replace one of several of the model parameters in the <a href="input/EXMP7.html">Pecube.in</a> file by a range. A range is specified by giving two numbers/values separated by a colon ":" rather than a single number/value. Here we will attempt to improve the fit to data by inverting for the exhymation rate in the second, slow phase of exhumation and the time at which that phase starts (<code>time_start1_2</code>). We would like however the timing of the topographic scenario (defined by the <code>time_topoi</code> parameters). To achieve this, we synchronize the timing by specifying <code>time_start1_2 = time_topo2</code> in the input file and specify a range for the <code>time_topo2</code> parameter, in this case <code>time_topo2 = 70:100</code>.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -4154,7 +4154,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </table>
 </div>
 <div class="paragraph">
-<p>To perform this inversion, <strong>Pecube</strong> will trigger not one but many model runs, varying the value of the model parameters between the two values given in the range. The values generated are produced by the Neighbourhood Algorithm (Sambridge, 1999). This algorithm first generates random parameter values in an attempt to explore parameter space in as uniform a manner as possible. <strong>Pecube</strong> estimates the misfit functionm for each of these parameter sets. The value of the model parameters and the misfit are echoed to the screen. Note that the misfit is made of 4 different parts (see section <a href="#Inversion">Inversion</a>) that are given separately to the screen, to help the user in determing the values of the various <code>misfit_weight_xxx</code> parameters (see section <a href="#Inversion_parameters">Inversion parameters</a>).</p>
+<p>To perform this inversion, <strong>Pecube</strong> will trigger not one but many model runs, varying the value of the model parameters between the two values given in the range. The values generated are produced by the Neighbourhood Algorithm (Sambridge, 1999). This algorithm first generates random parameter values in an attempt to explore parameter space in as uniform a manner as possible. <strong>Pecube</strong> estimates the misfit function for each of these parameter sets. The value of the model parameters and the misfit are echoed to the screen. Note that the misfit is made of 4 different parts (see section <a href="#Inversion">Inversion</a>) that are given separately to the screen, to help the user in determining the values of the various <code>misfit_weight_xxx</code> parameters (see section <a href="#Inversion_parameters">Inversion parameters</a>).</p>
 </div>
 <div class="paragraph">
 <p>The results are shown in the following figure obtained using the <code>NA.R</code> R-script provided in the <code>tools</code> folder. It shows that the values of the second phase exhumation rate and its onset that best fit the data are 0.02 km/Myr and 85 Ma.</p>
@@ -4188,7 +4188,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </div>
 </div>
 <div class="sect2">
-<h3 id="_exmp7">EXMP7</h3>
+<h3 id="_exmp7_not_tested_requires_bug_fixes">EXMP7 (not tested - requires bug fixes)</h3>
 <div class="paragraph">
 <p>In this example, we use thermal histories as constraint for an inversion. The data stored in the <code>KGTpaths</code> is made of 4 samples for which we assumed time-temperature paths have been obtained using Hefty or QTQT (<a href="input/KC1.html">KC1.csv</a>, <a href="input/KC7.html">KC7.csv</a> and <a href="input/KC3-10.html">KC3-10.csv</a>). Note that one file contains two sample thermal histories.</p>
 </div>
@@ -4205,7 +4205,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </div>
 </div>
 <div class="sect2">
-<h3 id="_exmp8">EXMP8</h3>
+<h3 id="_exmp8_not_tested_requires_bug_fixes">EXMP8 (not tested - requires bug fixes)</h3>
 <div class="paragraph">
 <p>In this other simple example <a href="input/EXMP9.html">Pecube.in</a>,we show how to extract predicted ages and a fission track length distribution at any point at the surface of the model. For this we introduce a <code>fake' data file that contains a point for which only the Lat-Lon information is given. We also change the value of the `FT_code_flag</code> to compare fission track length predictions from the two models used in <strong>Pecube</strong>, one by Peter van der Beek and one by Ritch Ketcham.</p>
 </div>
@@ -4353,7 +4353,7 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 <div class="sect2">
 <h3 id="_exmp9">EXMP9</h3>
 <div class="paragraph">
-<p>This example uses a series of topographic files (and uplift files) generated by a landscape evolution model, in this case <code>FastScape</code>. <code>FastScape</code> has a direct interface to <strong>Pecube</strong> allowing to sample a synthetic landscape generated by <code>FastScape</code> at any spatial and temporal resolution. For this one needs to specify the area to be extracted from the synthetic model as well as the spatial resolution (number of points in the x- and y-directions) and temperal resolution (frequency of output). This is shown in the <code>FastScape</code> <a href="input/FastScape.html">input file</a> that was used by <code>FastScape</code> to generate the synthetic landscapes used in this example by <strong>Pecube</strong>.</p>
+<p>This example uses a series of topographic files (and uplift files) generated by a landscape evolution model, in this case <code>FastScape</code>. <code>FastScape</code> has a direct interface to <strong>Pecube</strong> allowing to sample a synthetic landscape generated by <code>FastScape</code> at any spatial and temporal resolution. For this one needs to specify the area to be extracted from the synthetic model as well as the spatial resolution (number of points in the x- and y-directions) and temporal resolution (frequency of output). This is shown in the <code>FastScape</code> <a href="input/FastScape.html">input file</a> that was used by <code>FastScape</code> to generate the synthetic landscapes used in this example by <strong>Pecube</strong>.</p>
 </div>
 <div class="paragraph">
 <p>To access these synthetic landscapes, the resulting <code>topoxxx</code>, <code>tempxxx</code> and <code>upliftxxx</code> files must be stored in a subfolder of the <code>data</code> folder, in this case <code>BLCKU</code>. In the <strong>Pecube</strong> <a href="input/EXMP9.html">input file</a>, the <code>topo_file_name</code> has to be followed by a slash "/" to indicate that it is a folder.</p>
@@ -4386,8 +4386,8 @@ where <code>Y</code> is Young’s moduls, <code>EET</code> effective elastic pla
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 4.3<br/>
-Last updated 2026-12-02 11:15:27 +0100
+Version 4.3.10<br/>
+Last updated 2026-12-08 16:06:17 +0100
 </div>
 </div>
 </body>
