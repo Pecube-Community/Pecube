@@ -7,7 +7,7 @@ from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 COMPILE_SCRIPTS = {"compile.sh", "compileMPI.sh"}
 
 DATA_DIRS = ["docs", "EXMP1", "EXMP2", "EXMP3", "EXMP4",
-             "EXMP5", "EXMP6", "EXMP7", "EXMP8", "EXMP9", "EXMPA", "EXMPB"]
+             "EXMP5", "EXMP6", "EXMP7", "EXMP8", "EXMP9"]
 
 class CustomBuildHook(BuildHookInterface):
     def initialize(self, version, build_data):
@@ -37,7 +37,7 @@ class CustomBuildHook(BuildHookInterface):
             if os.path.isfile(src):
                 shutil.copy2(src, pkg_bin)
                 os.chmod(os.path.join(pkg_bin, name),
-                         os.stat(src).st_mode | 0o111)
+                         os.stat(src).st_mode | 0o755)
         build_data["shared_scripts"] = {
             os.path.join(pkg_bin, name): name
             for name in os.listdir(pkg_bin)
