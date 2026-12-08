@@ -10,7 +10,7 @@ module Pecube
 
   type version
 
-  character*5 :: str = "4.3.6"
+  character*5 :: str = "4.3.10"
   integer :: major = 4
   integer :: minor = 3
   integer :: patch = 6

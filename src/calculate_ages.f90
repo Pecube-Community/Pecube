@@ -69,6 +69,7 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
   age6=0.
   age7=0.
   age8=0.
+  EdgeAge=0.
   ndur = 20
 
   ftdist = 0. ! bug fix by Yuntao May 4, 2020                                        

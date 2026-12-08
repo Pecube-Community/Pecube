@@ -1160,7 +1160,7 @@ subroutine forward (nd,param,misfit,run, iproc)
     write (*,*) '-----------------------------Time stepping---------------------------------------'
     write (*,*) '---------------------------------------------------------------------------------'
   endif
-  ! begining of surface stepping (stageing)
+  ! beginning of surface stepping (stageing)
   do istep=0,nstep
 
     if (nd.eq.0.and.ilog.eq.1) write (9,*) 'istep= ',istep
@@ -1178,7 +1178,7 @@ subroutine forward (nd,param,misfit,run, iproc)
 
     if (nd.eq.0.and.ilog.eq.1) write (9,*) 'Reading step information'
 
-    ! timesurf is the time since the begining of the experiment
+    ! timesurf is the time since the beginning of the experiment
     ! Peclet is the exhumation velocity since the end of the last stage
     ! iout indicates if the T information is to be saved at the end of the stage
 
@@ -1267,7 +1267,7 @@ subroutine forward (nd,param,misfit,run, iproc)
         ! print *, 'dt = ', dt
 
     ! beginning of time stepping ---------------------------------------------------------------------
-    if (nd.eq.0.and.ilog.eq.1) write (9,*) 'Begining of time stepping'
+    if (nd.eq.0.and.ilog.eq.1) write (9,*) 'Beginning of time stepping'
 
     do itime=1,ntime
       call cpu_time (times(3))
@@ -1593,21 +1593,21 @@ subroutine forward (nd,param,misfit,run, iproc)
 
     if (nd.eq.0.and.ilog.eq.1.and.agecomput.eq.1) write (9,*) 'Calculate ages' !Maxime
 
-    allocate (age1(nsurf),age2(nsurf),age3(nsurf),age4(nsurf),age5(nsurf),nNtl(nsurf),nNosl(nsurf),nNesr(nsurf))
-        allocate (ageESR(nsurf), ageOSL(nsurf))
-    allocate (age6(nsurf),age7(nsurf),age8(nsurf),ftdist(20,nsurf),grainsize(nsurf),fmean(nsurf),dfmean(nsurf))
-        allocate (AUppm(nsurf),AThppm(nsurf),kinFTL_AFT(nsurf),kinFTL_AHe(nsurf)) !Maxime
-        allocate (ASize(nsurf),ZUppm(nsurf),ZThppm(nsurf),ZSize(nsurf),EdgeAge(nsurf)) !Maxime
-
-    if (istep.eq.0.or.iout.eq.0) then 
-
+    if (istep.eq.0) then 
+	
+      allocate (age1(nsurf),age2(nsurf),age3(nsurf),age4(nsurf),age5(nsurf),nNtl(nsurf),nNosl(nsurf),nNesr(nsurf))
+      allocate (ageESR(nsurf), ageOSL(nsurf))
+      allocate (age6(nsurf),age7(nsurf),age8(nsurf),ftdist(20,nsurf),grainsize(nsurf),fmean(nsurf),dfmean(nsurf))
+      allocate (AUppm(nsurf),AThppm(nsurf),kinFTL_AFT(nsurf),kinFTL_AHe(nsurf)) !Maxime
+	  allocate (ASize(nsurf),ZUppm(nsurf),ZThppm(nsurf),ZSize(nsurf),EdgeAge(nsurf)) !Maxime
+	  
       age1=real(tprevious, kind=sp);age2=real(tprevious, kind=sp);age3=real(tprevious, kind=sp);
       age4=real(tprevious, kind=sp);age5=real(tprevious, kind=sp);age6=real(tprevious, kind=sp);
       age7=real(tprevious, kind=sp);age8=real(tprevious, kind=sp);
-      ftdist=0.;nNtl=0.;nNosl=0.;nNesr=0.;ageESR=0.;fmean=0.
+      ftdist=0.;nNtl=0.0;nNosl=0.0;nNesr=0.0;ageESR=0.0;fmean=0.0
       ageOSL=0.
           dfmean = 0.
-      EdgeAge = 0. !Maxime
+      EdgeAge = 0.0 !Maxime
 
     elseif (agecomput.eq.1) then !Compute the ages for all nodes in the model - Maxime
       if (nd.eq.0.and.p%echo_input_file.gt.0) then
@@ -1654,13 +1654,13 @@ subroutine forward (nd,param,misfit,run, iproc)
               temp_heat,He43_flag,D0k,Eak,D0b,Eab,D0m,Eam,D0h,Eah)
                              
       ! Thermoluminescence calculation
-      if (nd.eq.0.and.p%age_TL_flag.ne.0) then
+      if (nd.eq.0.and.p%age_TL_flag.ne.0.and.p%echo_input_file.gt.0) then
         write (6,*) ''
         write (6,*) 'Calculating TL'
         call calculate_TL (jrec,nsurf,nz,istep,nNtl,p%TL_doser,p%TL_D0,p%TL_a,p%TL_b,p%TL_Et,p%TL_logs,p%TL_logrho,p%TL_Model)
       endif
           ! OSL calculation
-          if (nd.eq.0.and.p%age_OSL_flag.ne.0) then
+          if (nd.eq.0.and.p%age_OSL_flag.ne.0.and.p%echo_input_file.gt.0) then
         write (6,*) ''
         write (6,*) 'Calculating OSL'
         call calculate_OSL (jrec,nsurf,nz,istep,nNosl,ageOSL,p%OSL_doser,p%OSL_D0,p%OSL_Et,p%OSL_Eu,p%OSL_logs,&
@@ -1670,7 +1670,7 @@ subroutine forward (nd,param,misfit,run, iproc)
         endif
       endif
           ! ESR calculation
-          if (nd.eq.0.and.p%age_ESR_flag.ne.0) then
+          if (nd.eq.0.and.p%age_ESR_flag.ne.0.and.p%echo_input_file.gt.0) then
         write (6,*) ''
         write (6,*) 'Calculating ESR'
         call calculate_ESR (jrec,nsurf,nz,istep,nNesr,ageESR,p%ESR_doser,p%ESR_D0,p%ESR_logs,p%ESR_Et,&
@@ -1750,15 +1750,15 @@ subroutine forward (nd,param,misfit,run, iproc)
       write (cstep,'(i3)') istep
       if (istep.lt.10) cstep(1:2)='00'
       if (istep.lt.100) cstep(1:1)='0'
-      if (nd.eq.0) then
+      if (nd.eq.0.and.agecomput.eq.1) then
         open (12,file=run//'/output/Ages'//cstep//'.csv',status='unknown')
         write (12,'(a)') 'Longitude,Latitude,Height,HeApatite,HeZircon,FTApatite,' &
               //'FTZircon,ArKFeldspar,ArBiotite,ArMuscovite,ArHornblend,' &
-              //'EdgeAge,FTApMeanTL,nNtl,nNosl,nNesr,ESRAge'
+              //'EdgeAge,FTApMeanTL,nNtl,nNosl,nNesr'
         do i=1,nsurf
           xxx=xlonmin+(xlonmax-xlonmin)*(xsurf(i)-xmin)/(xmax-xmin)
           yyy=xlatmin+(xlatmax-xlatmin)*(ysurf(i)-ymin)/(ymax-ymin)
-          write (12,'(g12.6,16(",",g12.6))') xxx,yyy,zsurf(i)*1000,age1(i),age2(i),age3(i),age4(i),age5(i), &
+          write (12,'(g12.6,15(",",g12.6))') xxx,yyy,zsurf(i)*1000,age1(i),age2(i),age3(i),age4(i),age5(i), &
                   age6(i),age7(i),age8(i),EdgeAge(i),sngl(sum(length*ftdist(:,i))),nNtl(i),nNosl(i),nNesr(i)
         enddo
         close (12)
@@ -1766,12 +1766,12 @@ subroutine forward (nd,param,misfit,run, iproc)
       endif
     endif
 
-    if (istep.ne.nstep) then
-      deallocate (age1,age2,age3,age4,age5,age6,age7,age8,ftdist,grainsize,AUppm,AThppm,kinFTL_AFT,&
-                  kinFTL_AHe,nNtl,nNosl,nNesr)
-          deallocate (ageESR,ageOSL,fmean,dfmean)
-      deallocate (ASize,ZUppm,ZThppm,ZSize,EdgeAge)
-    endif
+    ! if (istep.ne.nstep) then
+      ! deallocate (age1,age2,age3,age4,age5,age6,age7,age8,ftdist,grainsize,AUppm,AThppm,kinFTL_AFT,&
+                  ! kinFTL_AHe,nNtl,nNosl,nNesr)
+          ! deallocate (ageESR,ageOSL,fmean,dfmean)
+      ! deallocate (ASize,ZUppm,ZThppm,ZSize,EdgeAge)
+    ! endif
 
     ! end of surface stepping
 
@@ -1931,8 +1931,6 @@ subroutine forward (nd,param,misfit,run, iproc)
       close (15)
       close (1192) !Maxime
         endif
-
-    deallocate (ASize)
        
     ! compute misfit for ages
     nmisfit1 = 0
@@ -2251,9 +2249,9 @@ subroutine forward (nd,param,misfit,run, iproc)
       lonobs(iobs)=real(xlonobs, kind=sp)
       latobs(iobs)=real(xlatobs, kind=sp)
     enddo
-
+	write(*,*) "Before ttpath"
     call calculate_ttpath (jrec,nobs,nz,400,nhist,thist,temphistp,iproc,nd)
-
+	write(*,*) "after ttpath"
     nmisfit2 = 0
     misfit2 = 0.
     do iobs=nobs1+1,nobs1+nobs2
@@ -2847,6 +2845,11 @@ subroutine forward (nd,param,misfit,run, iproc)
     deallocate (hpreg,sampleID_array)
     deallocate (age1,age2,age3,age4,age5,age6,age7,age8,grainsize,AUppm,AThppm,kinFTL_AFT,kinFTL_AHe) !Maxime
     deallocate (ZSize,ZUppm,ZThppm)
+	
+    deallocate (ftdist,nNtl,nNosl,nNesr)
+    deallocate (ageESR,ageOSL,fmean,dfmean)
+    deallocate (ASize,EdgeAge)
+    
 
     333   continue
     deallocate (iconsurf,ielsurf,neighbour)

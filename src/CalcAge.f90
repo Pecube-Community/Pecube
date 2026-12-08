@@ -283,6 +283,45 @@ if (He43_flag.eq.0) then
 else
     write(*,*) 'Predict 4He/3He profiles: ', 'yes'
 endif
+
+if (AFT_flag.eq.1) then
+	write(*,*) 'Apatite FT: '
+	if (kinFTLID.eq.0) then 
+		write(*,*) '    kinetic annealing on: Dpar'
+	elseif (kinFTLID.eq.1) then
+	    write(*,*) '    kinetic annealing on: cl (apfu)'
+	elseif (kinFTLID.eq.2) then
+		write(*,*) '    kinetic annealing on: OH (apfu)'
+	elseif (kinFTLID.eq.3) then
+		write(*,*) '    kinetic annealing on: Cl (wt %)'
+	elseif (kinFTLID.eq.4) then
+		write(*,*) '    kinetic annealing on: rmr0'
+	endif
+	
+	if (Init_FTL_Model.eq.0) then
+		write(*,*) '    Initial track length from: single value'
+	elseif (Init_FTL_Model.eq.1) then
+		write(*,*) '    Initial track length from: kinetic parameter' 
+	else
+		write(*,*) ' Initial track length from: wrong input value'
+	endif
+	
+	write (*,*) '    Initial FT length: ', Init_FTL_value
+	
+	if (AnnModel.eq.0) then
+		write(*,*) '    FT annealing model: depreciated (use 2: ketcham et al., 2007)'
+	elseif (AnnModel.eq.1) then
+		write(*,*) '    FT annealing model: depreciated (use 2: ketcham et al., 2007)'
+	elseif (AnnModel.eq.2) then
+		write(*,*) '    FT annealing model: Ketcham et al. (2007)'
+	else
+		write(*,*) '    FT annealing model: wrong value (use 2: ketcham et al., 2007)'
+	endif
+	
+	write(*,*) '    Density reduction in standard: ', rhoST
+	
+endif
+
 if (ZHe_flag.eq.1) then
   write(*,*) 'Zircon He: '
    write(*,*) '     D0 = ', D0z,  ' cm2/s'
@@ -1337,9 +1376,9 @@ nhist = 0 ! Number os heating step for each spectrum
 
 ! Open input 4He/3He file. it should have been written by Pecube
 if (is_unix) then
-    open (9,file=run//'/data/'//trim(dataFolder)//'/43_data.csv',status='old')
+    open (9,file=run//'/data/'//trim(dataFolder)//'/He43_data.csv',status='old')
 else
-    open (9,file=run//'\data\'//trim(dataFolder)//'\43_data.csv',status='old')
+    open (9,file=run//'\data\'//trim(dataFolder)//'\He43_data.csv',status='old')
 endif
 
 ! Find the location of SAMPLE field
@@ -1409,7 +1448,7 @@ logical is_unix
 character(len=20), dimension(nobs) :: sample_list
 
 countSample = 0
-fnme = '43_data.csv'
+fnme = 'He43_data.csv'
 
 ! Open input 4He/3He file. it should have been written by Pecube
 if (is_unix) then
