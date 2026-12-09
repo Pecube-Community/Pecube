@@ -1,0 +1,73 @@
+cff-version: 1.0.0
+title: Pecube
+message: >
+  If you use this software in your research, please cite it using
+  the metadata provided in this file.
+type: software
+
+authors:
+  - family-names: Bernard, 
+    given-names: Maxime
+    orcid: https://orcid.org/0000-0002-0693-6358
+  
+
+contributors:
+  - family-names: van der Beek
+    given-names: Peter
+    role: reviewer
+
+  - family-names: Braun
+    given-names: Jean
+    role: developer
+
+  - family-names: Robert
+    given-names: Xavier
+    role: developer
+
+  - family-names: Calvo
+    given-names: Flavio
+    role: developer
+
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.12697961
+    description: Software release DOI
+
+repository-code: https://github.com/PecubeCommunity/Pecube
+
+url: https://github.com/PecubeCommunity/Pecube
+
+license: GPL-3.0-or-later
+
+version: 4.3.10
+
+date-released: 2027-12-09
+
+abstract: >
+  Pecube is an open-source thermo-kinematic and landscape evolution
+  modeling framework used to simulate the tectonic, geomorphic,
+  thermal, and thermochronological evolution of Earth's surface and
+  crust. It supports forward and inverse modeling applications in
+  tectonics, thermochronology, and landscape evolution studies.
+
+keywords:
+  - tectonics
+  - thermochronology
+  - landscape evolution
+  - geodynamics
+  - geochronology
+  - thermokinematics
+  - Earth sciences
+  - numerical modeling
+
+preferred-citation:
+  type: software
+
+  authors:
+    - family-names: Bernard
+      given-names: Maxime
+    - family-names: Braun
+      given-names: Jean
+
+  title: Pecube - 3D thermokinematic software to invert thermochronomteric data
+
