@@ -1,5 +1,7 @@
-cff-version: 1.2.0
+cff-version: 1.0.0
+
 title: Pecube
+
 message: >-
   Pecube is an open-source 3D thermo-kinematic and landscape
   evolution software that invert thermochronometric data to
@@ -7,7 +9,7 @@ message: >-
   of Earth's surface and crust. It supports forward and
   inverse modeling applications in tectonics,
   thermochronology, and landscape evolution studies.
-  
+
 type: software
 
 authors:
@@ -17,68 +19,68 @@ authors:
     affiliation: >-
       Institute of Earth Surface Dynamics, University of
       Lausanne, Lausanne, Switzerland
-    orcid: 'https://orcid.org/0000-0002-0693-6358'
-	roles: 
-	 - author
-	 - project-manager
-	 - developer
-	
+    orcid: https://orcid.org/0000-0002-0693-6358
+    roles:
+      - author
+      - project-manager
+      - developer
+
   - given-names: Peter
     family-names: van der Beek
     affiliation: >-
       Institute for Geosciences, University of Potsdam,
       Potsdam, Germany
-    orcid: 'https://orcid.org/0000-0001-9581-3159'
-	roles: 
-	 - author
-	 - project-manager
-	
+    orcid: https://orcid.org/0000-0001-9581-3159
+    roles:
+      - author
+      - project-manager
+
   - given-names: Xavier
     family-names: Robert
     affiliation: >-
       Institute of Earth Sciences (ISTerre), Univ. Grenoble
       Alpes, Univ. Savoie Mont Blanc, CNRS, IRD, Univ.
       Gustave Eiffel, Grenoble, France
-	roles: 
-	 - author
-	 - developer
-	  
+    roles:
+      - author
+      - developer
+
   - given-names: Jean
     family-names: Braun
     affiliation: >-
       GFZ, German Research Center for Geoscience, Potsdam,
       Germany
-    orcid: 'https://orcid.org/0000-0002-7341-6344'
-	roles: 
-	 - author
-	 - project-manager
-	 - developer
-	
+    orcid: https://orcid.org/0000-0002-7341-6344
+    roles:
+      - author
+      - project-manager
+      - developer
+
 contributors:
   - family-names: Whipp
     given-names: David
-    orcid: "https://orcid.org/0000-0002-3820-6886"
-	roles: 
-	 - developer
+    orcid: https://orcid.org/0000-0002-3820-6886
+    roles:
+      - developer
 
   - family-names: Bovy
     given-names: Benoit
-    roles: 
-	 - developer
-	
+    roles:
+      - developer
 
   - family-names: Calvo
     given-names: Flavio
-    roles: 
-	 - developer
-	
+    roles:
+      - developer
+
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.12697960.
-	
-repository-code: 'https://github.com/Pecube-Community/Pecube'
+    value: 10.5281/zenodo.12697960
 
-abstract: 'This is a release of Pecube v4.3.10. '
+repository-code: https://github.com/Pecube-Community/Pecube
+
+abstract: >-
+  This is a release of Pecube v4.3.10.
 
 keywords:
   - thermochronology
@@ -87,7 +89,9 @@ keywords:
   - landscape evolution
   - thermokinematics
   - numerical modeling
-  
+
 license: GPL-3.0
-version: v4.3.10
-date-released: '2026-12-09'
+
+version: 4.3.10
+
+date-released: 2026-12-09
