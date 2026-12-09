@@ -1,0 +1,75 @@
+{
+  "title": "Pecube",
+  "description": "Pecube is an open-source thermo-kinematic and landscape evolution modeling framework used to simulate the tectonic, geomorphic, thermal, and thermochronological evolution of Earth's surface and crust. It supports forward and inverse modeling applications in tectonics, thermochronology, and landscape evolution studies.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "GPL-3.0-or-later",
+  "version": "4.3.10",
+  "publication_date": "2026-12-09",
+  "creators": [
+    {
+      "name": "Bernard, Maxime",
+      "affiliation": "Institute of Earth Surface Dynamics, University of Lausanne, Lausanne, Switzerland",
+      "orcid": "0000-0002-0693-6358",
+	  "type":"Researcher"
+    },
+	
+	{
+      "name": "van der Beek, Peter",
+	  "affiliation": "Institute for Geosciences, University of Potsdam, Potsdam, Germany",
+	  "orcid": "0000-0001-9581-3159",
+      "type": "Researcher"
+    },
+	
+	{
+      "name": "Robert, Xavier",
+	  "affiliation": "Institute of Earth Sciences (ISTerre), Univ. Grenoble Alpes, Univ. Savoie Mont Blanc, CNRS, IRD, Univ. Gustave Eiffel, Grenoble, France",
+      "type": "Researcher"
+    },
+
+    {
+      "name": "Braun, Jean",
+	  "affiliation": "GFZ, German Research Center for Geoscience, Potsdam, Germany",
+      "orcid": "0000-0002-7341-6344",
+	  "type":"Researcher"
+    },
+	
+  ],
+  "contributors": [
+  
+	{
+      "name": "Whipp, David",
+	  "affiliation": "Institute of Seismology, University of Helsinky, Helsinki, Finland",
+	  "orcid": "0000-0002-3820-6886",
+      "type": "Researcher"
+    },
+	
+	{
+      "name": "Bovy, Benoît",
+      "type": "scientific sofware engineer"
+    },
+	
+    {
+      "name": "Calvo, Flavio",
+	  "affiliation": "Institute of Earth Surface Dynamics, University of Lausanne, Lausanne, Switzerland",
+      "type": "Developer"
+    }
+  ],
+  "keywords": [
+    "tectonics",
+    "thermochronology",
+    "landscape evolution",
+    "geodynamics",
+    "geochronology",
+    "thermokinematics",
+    "Earth sciences",
+    "numerical modeling"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/PecubeCommunity/Pecube",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}
