@@ -1,14 +1,9 @@
-cff-version: 1.0.0
+cff-version: 1.2.0
 
 title: Pecube
 
 message: >-
-  Pecube is an open-source 3D thermo-kinematic and landscape
-  evolution software that invert thermochronometric data to
-  constrain the tectonic, geomorphic, and thermal evolution
-  of Earth's surface and crust. It supports forward and
-  inverse modeling applications in tectonics,
-  thermochronology, and landscape evolution studies.
+  To cite this repository, please use the following reference.
 
 type: software
 
@@ -80,7 +75,12 @@ identifiers:
 repository-code: https://github.com/Pecube-Community/Pecube
 
 abstract: >-
-  This is a release of Pecube v4.3.10.
+  This is a release of Pecube v4.3.10. Pecube is an open-source 3D thermo-kinematic and landscape
+  evolution software that inverts thermochronometric data to
+  constrain the tectonic, geomorphic, and thermal evolution
+  of Earth's surface and crust. It supports forward and
+  inverse modeling applications in tectonics,
+  thermochronology, and landscape evolution studies.
 
 keywords:
   - thermochronology
