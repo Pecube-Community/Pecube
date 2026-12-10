@@ -14,16 +14,16 @@ The Developers team operates under the coordination of the Core Developers team,
 To maintain a stable and reliable code base, contributors are requested to follow these guidelines:
 
  - Never commit directly to the main branch.
- - Create a dedicated feature or bug-fix branch for all developments.
- - Use meaningful branch names.
- - Submit changes through Pull Requests.
+ - Fork the *development* branch and work on your developments.
+ - Contact the Core-Developers team to request writing permission if necessary.
+ - Submit changes through Pull Requests to the *development* branch.
  - Request review from other developers whenever possible.
  - Keep Pull Requests focused on a single topic.
  - Ensure that the code compiles and passes all available tests before submission.
  
 Typical workflow:
 
- 1. Create a branch from main
+ 1. Fork the repository from *development* branch
  2. Implement and test your changes
  3. Open a Pull Request
  4. Address review comments
