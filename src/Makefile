@@ -100,14 +100,117 @@ else
     EXTRA_OBJS =
 endif
 
+# Split sources: one file per subroutine
+# Modules comes before the files that use it
+
+CalcAge_OBJS = \
+    CalcAge/calculate_ages_specific.o \
+    CalcAge/read_Pecube_file.o \
+    CalcAge/read_observations.o \
+    CalcAge/write_ages.o \
+    CalcAge/get_number_43He.o \
+    CalcAge/read_data_files_for_43He_age_specific.o \
+    CalcAge/write_files_for_43He_age_specific.o
+
+Diffusion1D_OBJS = \
+    Diffusion1D/Diffusion1D.o \
+    Diffusion1D/tridiagonal.o
+
+He_diffusion_OBJS = \
+    He_diffusion/Hediff.o \
+    He_diffusion/Romberg_integration.o
+
+Ketch07_OBJS = \
+    Ketch07/FissionTrackAge.o \
+    Ketch07/Compute_rmr0.o \
+    Ketch07/RD09.o
+
+Pecube_OBJS = \
+    Pecube/Main.o \
+    Pecube/user_init.o \
+    Pecube/writemodels.o \
+    Pecube/read_ifile.o \
+    Pecube/forward.o \
+    Pecube/regression.o \
+    Pecube/misfit_calculation.o \
+    Pecube/LL_calculation.o \
+    Pecube/misfit_calculation_DP.o \
+    Pecube/LL_calculation_DP.o
+
+Pecube_utils_OBJS = \
+    Pecube_utils/GetOperatingSystem.o \
+    Pecube_utils/CheckFileExistence.o \
+    Pecube_utils/RemoveDirectory.o \
+    Pecube_utils/sort_index.o \
+    Pecube_utils/isinarray.o \
+    Pecube_utils/interp_1D.o \
+    Pecube_utils/interpolate_1D.o \
+    Pecube_utils/interpolate2_1D.o \
+    Pecube_utils/InterpolateTTPathKet.o
+
+RD_Models_OBJS = \
+    RD_Models/RD_model.o \
+    RD_Models/ftdW15.o \
+    RD_Models/RD17.o \
+    RD_Models/Guenthner13.o
+
+Topography_OBJS = \
+    Topography/Synthetic_topography.o \
+    Topography/Headward_propagation.o \
+    Topography/get_initial_topo.o
+
+Trapped_charge_OBJS = \
+    Trapped_charge/GOK_FAD_model.o \
+    Trapped_charge/GOK_Gauss_FAD_model.o \
+    Trapped_charge/SSE_Gauss_FAD_model.o \
+    Trapped_charge/SSE_BTS_FAD_model.o \
+    Trapped_charge/SSE_Gauss_model.o \
+    Trapped_charge/GOK_model.o
+
+find_triangle_OBJS = \
+    find_triangle/neighbours.o \
+    find_triangle/find_triangle.o
+
+module_Pecube_OBJS = \
+    module_Pecube/Pecube.o \
+    module_Pecube/DEM.o
+
+read_data_files_OBJS = \
+    read_data_files/read_data_module.o \
+    read_data_files/read_string_module.o \
+    read_data_files/read_data_folder.o \
+    read_data_files/add_to_obs.o \
+    read_data_files/check_obs.o \
+    read_data_files/read_data_files.o \
+    read_data_files/read_data_files_for_thermal_histories.o \
+    read_data_files/read_data_files_for_43He.o \
+    read_data_files/read_data_files_for_TSL.o \
+    read_data_files/read_data_files_for_OSL.o \
+    read_data_files/read_data_files_for_ESR.o \
+    read_data_files/read_string.o \
+    read_data_files/find_string.o \
+    read_data_files/ucase.o
+
+read_input_file_OBJS = \
+    read_input_file/read_input_file.o \
+    read_input_file/rescale_parameter.o
+
+scanfile_OBJS = \
+    scanfile/iscanfile.o \
+    scanfile/dscanfile.o \
+    scanfile/cscanfile.o
+
+testFault_OBJS = \
+    testFault/testFault.o \
+    testFault/vtk_fault_test.o
 OBJECTS = \
-    module_Pecube.o \
-    Pecube_utils.o \
-    Trapped_charge.o \
+    $(module_Pecube_OBJS) \
+    $(Pecube_utils_OBJS) \
+    $(Trapped_charge_OBJS) \
     Mad_He.o \
     Mad_Trax.o \
     Mad_Trax_Zircon.o \
-    Pecube.o \
+    $(Pecube_OBJS) \
     calculate_fault_parameters.o \
     calculate_ages.o \
     create_pecube_in.o \
@@ -116,7 +219,7 @@ OBJECTS = \
     find_element.o \
     find_neighbours.o \
     find_temp.o \
-    find_triangle.o \
+    $(find_triangle_OBJS) \
     find_velo.o \
     find_velocity.o \
     four1.o \
@@ -138,77 +241,82 @@ OBJECTS = \
     KETCH.o \
     calculate_Ttpath.o \
     extract_Ttpath.o \
-    Diffusion1D.o \
+    $(Diffusion1D_OBJS) \
     element_surface.o \
-    read_input_file.o \
-    He_diffusion.o \
-    scanfile.o \
-    read_data_files.o \
+    $(read_input_file_OBJS) \
+    $(He_diffusion_OBJS) \
+    $(scanfile_OBJS) \
+    $(read_data_files_OBJS) \
     read_table.o \
-    Ketch07.o \
-    RD_Models.o \
+    $(Ketch07_OBJS) \
+    $(RD_Models_OBJS) \
     ExtractDEM.o \
     initialize_random_seed.o \
     calculate_TL.o \
     calculate_OSL.o \
     calculate_ESR.o \
     smooth_topo.o \
-    Topography.o
+    $(Topography_OBJS)
 
 OBJECTS_MPI = $(filter-out naScalar.o, $(OBJECTS))
 
 OBJECTS_TEST = \
-    testFault.o \
+    $(testFault_OBJS) \
     calculate_fault_parameters.o \
     find_distance.o \
     find_velocity.o \
     move_fault.o \
     read_in_fault_parameters.o \
-    read_input_file.o \
-    read_data_files.o \
+    $(read_input_file_OBJS) \
+    $(read_data_files_OBJS) \
     read_table.o \
-    scanfile.o \
+    $(scanfile_OBJS) \
     testTopo.o \
     ExtractDEM.o \
-    Pecube_utils.o \
+    $(Pecube_utils_OBJS) \
     smooth_topo.o \
-    Topography.o
+    $(Topography_OBJS)
 
 OBJECTS_VTK = \
-    Pecube_utils.o \
+    $(Pecube_utils_OBJS) \
     vtk.o
 
 OBJECT_AGE = \
-    CalcAge.o \
-    He_diffusion.o \
+    read_data_files/read_data_module.o \
+    read_data_files/read_string_module.o \
+    $(CalcAge_OBJS) \
+    read_data_files/read_string.o \
+    read_data_files/find_string.o \
+    read_data_files/ucase.o \
+    $(He_diffusion_OBJS) \
     Mad_He.o \
     interpolate.o \
-    Ketch07.o \
+    $(Ketch07_OBJS) \
     KETCH.o \
-    RD_Models.o \
-    Pecube_utils.o \
+    $(RD_Models_OBJS) \
+    $(Pecube_utils_OBJS) \
     tridag.o
 
 # ── Suffix rules ───────────────────────────────────────────────────────────────
 .SUFFIXES: .o .f90 .F90 .f95 .f .f77 .c
 
 .f90.o:
-	$(FF90) -c $(OPT) $(FFLAGS) $*.f90
+	$(FF90) -c $(OPT) $(FFLAGS) $*.f90 -o $@
 
 .F90.o:
-	$(FF90) -c $(OPT) $(FFLAGS) $*.F90
+	$(FF90) -c $(OPT) $(FFLAGS) $*.F90 -o $@
 
 .f95.o:
-	$(FF90) -c $(OPT) $(FFLAGS) $*.f95
+	$(FF90) -c $(OPT) $(FFLAGS) $*.f95 -o $@
 
 .f.o:
-	$(FF77) -c $(OPT) $(F77FLAGS) $*.f
+	$(FF77) -c $(OPT) $(F77FLAGS) $*.f -o $@
 
 .f77.o:
-	$(FF77) -c $(OPT) $(F77FLAGS) $*.f77
+	$(FF77) -c $(OPT) $(F77FLAGS) $*.f77 -o $@
 
 .c.o:
-	$(CC) -c $(OPT) $(CFLAGS) $*.c
+	$(CC) -c $(OPT) $(CFLAGS) $*.c -o $@
 
 # ── Targets ────────────────────────────────────────────────────────────────────
 .PHONY: all Pecube MPI Test Vtk Age_specific clean
@@ -243,6 +351,6 @@ Age_specific: $(OBJECT_AGE) $(EXTRA_OBJS)
 
 # ── Clean ──────────────────────────────────────────────────────────────────────
 clean:
-	-$(RM) *.o
+	-$(RM) *.o */*.o
 	-$(RM) ../bin/Pecube ../bin/PecubeMPI ../bin/Test ../bin/Vtk \
 	       ../bin/Pecube324 ../bin/CalcAge
