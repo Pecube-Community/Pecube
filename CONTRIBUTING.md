@@ -5,7 +5,7 @@ The Developers team operates under the coordination of the Core Developers team,
 
 **Before starting a significant development effort:**
 
- 1. Introduce yourself in the repository's Discussions section.
+ 1. Introduce yourself in the repository's Discussions section:  [Pecube Discussions](https://github.com/Pecube-Community/Pecube/discussions) .
  2. Describe the feature, enhancement, or bug you intend to work on.
  3. Coordinate with other contributors to avoid duplicated work.
 
