@@ -190,22 +190,13 @@ OBJECT_AGE = \
     tridag.o
 
 # ── Suffix rules ───────────────────────────────────────────────────────────────
-.SUFFIXES: .o .f90 .F90 .f95 .f .f77 .c
+.SUFFIXES: .o .f90 .f .c
 
 .f90.o:
 	$(FF90) -c $(OPT) $(FFLAGS) $*.f90
 
-.F90.o:
-	$(FF90) -c $(OPT) $(FFLAGS) $*.F90
-
-.f95.o:
-	$(FF90) -c $(OPT) $(FFLAGS) $*.f95
-
 .f.o:
 	$(FF77) -c $(OPT) $(F77FLAGS) $*.f
-
-.f77.o:
-	$(FF77) -c $(OPT) $(F77FLAGS) $*.f77
 
 .c.o:
 	$(CC) -c $(OPT) $(CFLAGS) $*.c
