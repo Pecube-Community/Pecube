@@ -636,7 +636,7 @@ a8=max(a8,-1.d0)
 !1112 continue
 
   do i=nobs1+1,nobs1+nobs2+nobs3
-  read (88,*) x,y,h
+  read (88,*) dum_char,x,y,h,dum,dum,dum,dum,dum,dum,dum,dum,dum
   !Ensure xlonobs is correct relative to xlon - Maxime
   if (topoDEM) then
       xl0 = xl
