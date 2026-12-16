@@ -24,15 +24,27 @@
 
 !--------------------------------------------------------------------------------------------
 
-subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
+subroutine forward (nb_inverted_parameters,param,run,iproc,thermal_histories,postprocessing_state)
 
+  ! Load modules
+  ! Pecube module store default input parameters and their default values
+  ! Thermal_history_module handle storage of rock thermal histories
+  ! postprocessing_state_module handles storage and reading of variable generated in forward to be read
+  ! in post process in age and misfit calculations.
   use Pecube
+  use thermal_history_module, only: surface_stage_history_data,thermal_history_data, &
+                                    capture_surface_stage_history,capture_thermal_histories
+  use postprocessing_state_module, only: postprocessing_state_data,read_sample_observations,read_tt_observations,read_he43_observations
+  use postprocessing_state_module, only: read_tl_observations,read_osl_observations,read_esr_observations
 
  !      implicit real*8 (a-h,o-z)
   implicit none
 
   type (version) :: vers
   type (parameters) p
+  type (thermal_history_data), intent(out) :: thermal_histories
+  type (postprocessing_state_data), intent(out) :: postprocessing_state
+  type (surface_stage_history_data), allocatable :: surface_stages(:)
 
   integer,dimension(:,:),allocatable :: icon
   integer,dimension(:),allocatable :: proc,ice
@@ -128,7 +140,7 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
 
   ! End of general variable on samples -----------------------------------
  
-  character run*5,cstep*3
+  character run*5
 
   real*4 times(1000)
   ! Thermochronometry -----------------------------------------------------------------------------
@@ -140,15 +152,14 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
   ! age_BAr = Biotite Ar age
   ! age_MAr = Muscovite Ar age
   ! age_HAr = Hornblende Ar age
-  real*4,dimension(:),allocatable :: age_ahe,age_zhe,age_aft,age_zft,age_kar,age_bar,age_mar,age_har,grainsize,grainobs
+  real*4,dimension(:),allocatable :: grainobs
   integer, parameter :: sp = selected_real_kind(6) ! ~6 digits single precision
   integer, parameter :: dp = selected_real_kind(15)
   integer nb_observation,nb_observation_thermochronometers,nb_observation_tt_paths,nb_observation_he43,nb_observation_tl,nb_observation_osl,nb_observation_esr !VKP
   integer ftlflag,mftflag
   double precision xlonobs,xlatobs,tnow,observed_mean_fissiontrack_length,observed_std_fissiontrack_dist
-  double precision,dimension(:,:),allocatable::fissiontrack_dist,observed_fissiontrack_dist
-  double precision,dimension(:),allocatable :: mean_fissiontrack_length,std_fissiontrack_dist, predicted_mean_fissiontrack_length,predicted_std_fissiontrack_dist
-  real *4 MFTL_unc,MFTL_std_unc
+  double precision,dimension(:,:),allocatable::observed_fissiontrack_dist
+  double precision,dimension(:),allocatable :: predicted_mean_fissiontrack_length,predicted_std_fissiontrack_dist
   real *4 ageheobs,dageheobs
   real *4 ageftobs,dageftobs
   real *4 ageheZobs,dageheZobs
@@ -157,9 +168,8 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
   real *4 agearBobs,dagearBobs
   real *4 agearMobs,dagearMobs
   real *4 agearHobs,dagearHobs
-  double precision tlobs(20),length(20)
-  real*4,dimension(:),allocatable::ageft,agehe,ageheZ,ageftZ,agearK,agearB,agearM,agearH,hei,nNtl,nNosl,nNesr
-  real*4,dimension(:),allocatable::ageESR, ageOSL
+  double precision tlobs(20)
+  real*4,dimension(:),allocatable::ageft,agehe,ageheZ,ageftZ,agearK,agearB,agearM,agearH,hei
   real*4,dimension(:),allocatable::lonobs,latobs
   double precision wobs1,wobs2,wobs3,wobs4
   double precision observed_sample_elevation,friction
@@ -173,34 +183,10 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
   real*4,dimension(:),allocatable::aarHoreg,harHoreg,aarHpreg
   real*4,dimension(:),allocatable::hpreg
   integer nhe,nft,nheZ,nftZ,narK,narB,narM,narH,ageflag(9),ageflagp(9)
-  real*4 aheom,hheom,heoi,heos
-  real*4 aftom,hftom,ftoi,ftos
-  real*4 aheZom,hheZom,heZoi,heZos
-  real*4 aftZom,hftZom,ftZoi,ftZos
-  real*4 aarKom,harKom,arKoi,arKos
-  real*4 aarBom,harBom,arBoi,arBos
-  real*4 aarMom,harMom,arMoi,arMos
-  real*4 aarHom,harHom,arHoi,arHos
-  real*4 ahepm,hhepm,hepi,heps
-  real*4 aftpm,hftpm,ftpi,ftps
-  real*4 aheZpm,hheZpm,heZpi,heZps
-  real*4 aftZpm,hftZpm,ftZpi,ftZps
-  real*4 aarKpm,harKpm,arKpi,arKps
-  real*4 aarBpm,harBpm,arBpi,arBps
-  real*4 aarMpm,harMpm,arMpi,arMps
-  real*4 aarHpm,harHpm,arHpi,arHps
   integer agecomput!Maxime
   ! Maxime Helium thermochronometry
-  real*4,dimension(:),allocatable :: AUppm, AThppm, ASize !Maxime
-  real*4,dimension(:),allocatable :: ZUppm, ZThppm, ZSize !Maxime
-  real*4,dimension(:),allocatable :: EdgeAge !Maxime
-  double precision rhoST !Maxime
   real *8 D0_spec, Ea_spec, D0z, Eaz !Maxime
-  real *8 D0k,Eak,D0b,Eab,D0m,Eam,D0h,Eah
-  integer Init_FTL_Model, kinFTLID
   integer RDmodel,RDmodelz, Alpha_Ejec_Flag !Maxime
-  double precision Init_FTL_value
-  double precision, dimension(:), allocatable :: kinFTL_AFT, kinFTL_AHe 
   ! Maxime - 4He/3He thermochronometer parameters
   real *4, dimension(:), allocatable :: age43He,dage43He, Uppm43_array, Thppm43_array, dummy43
   double precision, dimension(:), allocatable :: rmr043_array
@@ -211,9 +197,6 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
   double precision, dimension(:,:), allocatable :: released,dreleased,agereleased,dagereleased
   double precision, dimension(:,:), allocatable :: time43He,temperature43He
   double precision, dimension(:), allocatable :: releasedp,agereleasedp,He43_Ejec
-  double precision, dimension(:), allocatable :: StepAgeObs,StepAgePred,relError
-  double precision :: maxStepAgeObs,maxStepAgePred
-  integer He43_flag, He43_inv_flag, nb_heating
   integer, dimension(:), allocatable :: nb_heatingsteps
   ! End of 4He/3He thermochronometry
 
@@ -238,20 +221,18 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
   logical is_unix
       
   logical interpol_success,vivi,saveTt,saveCr !Maxime (saveCr)
-  double precision,dimension(3,1000000)::data_ADAM_array ! Maxime
+  double precision,allocatable :: data_ADAM_array(:,:) ! Maxime
   character*50 :: sampleID !Maxime
   character*50,dimension(:),allocatable :: sampleID_array !Maxime
-  double precision durationHeating(20),temp_heat(20)
 
   ! Misfit -------------------------------------------------------------
   integer nb_inverted_parameters,nmisfit,nmisfit1,nmisfit2,nmisfit3,nmisfit4,nmisfit5,nmisfit6,nmisfit1a,nmisfit3a
   real*4 param(nb_inverted_parameters)
-  real*4 misfit, datascore
+  real*4 datascore
   real*4 range(2,1024)
   real*4 misfit1, misfit2, misfit3, misfit4,misfit5,misfit6,misfit1a,misfit3a,datafit,rand_num
   real*4 misfitAHE, misfitAFT, misfitZHE, misfitZFT,misfitKAR,misfitBAR,misfitMAR,misfitHAR,misfitres
   real*4 misfitMFTL, misfitDMFTL
-  real*4 LL_results
   real*4 LL_total,LL_AHE, LL_AFT, LL_ZHE, LL_ZFT,LL_KAR,LL_BAR,LL_MAR,LL_HAR,LL_ThL,LL_OSL,LL_ESR
   real*4 LL_MFTL,LL_DMFTL
   integer nmisfitAHE,nmisfitAFT,nmisfitZHE,nmisfitZFT,nmisfitKAR,nmisfitBAR,nmisfitMAR,nmisfitHAR,misfitflag
@@ -268,13 +249,8 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
 
   call cpu_time (times(1))
   nproc=1
-  misfit = 9999.d0
 
   eps=tiny(eps)
-
-  do i=1,17
-    length(i)=i
-  enddo
 
  ! Pecube is a Finite Element solver of the 3D, transient heat transfer
  ! equation that allows for conduction, vertical advection and production of
@@ -810,6 +786,7 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
   nsurf=iabs(nsurf)
   read (7,*) basal_temperature,sealevel_temperature,temperature_lapserate,nstep,ilog,iterative,interpol,tprevious,ftlflag,mftflag,fltflag,EFOLDING_depth
   nstep=abs(nstep)
+  allocate (surface_stages(0:nstep))
   read (7,*) isostasy_flag,tau,density_crust,density_mantle
   read (7,*) nx,ny,nxiso,nyiso
   read (7,*) xstep,ystep,young,poisson,elastic_thickness
@@ -832,11 +809,6 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
 
   if (iproc.eq.0.and.nb_inverted_parameters.eq.0) open (8,file=run//'/output/Pecube.out',status='unknown',access='direct', &
             recl=4*(4+12*nnode+mpe*nelem))
-
-  ! Ages.out contains the ages at the end of each stage
-
-  if (iproc.eq.0.and.nb_inverted_parameters.eq.0) open (11,file=run//'/output/Ages.out',status='unknown',access='direct', &
-        recl=4*(5+17*nsurf+npe*nelemsurf))
 
   ! Pecube.ptt contains the depth-temperture-paths of all surface nodes
     if (iproc.eq.0.and.saveCr) open (1192,status='scratch',access='direct', &
@@ -915,6 +887,7 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
   jrec=0
 
   ! If use of ADAM Radiation damage model, load data. Maxime
+  allocate (data_ADAM_array(3,1000000))
   data_ADAM_array = 0.d0
   if (RDModel.eq.4) then
       open (17, file='src/Willett_data.txt',status='old',action='read')
@@ -1132,8 +1105,15 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
                           xmin,xmax,ymin,ymax,0.d0,crust_thickness+zmax,friction, &
                           lsf,lsfx,lsfy,nx,ny,nz,tfinal,check)
         if (check.eq.1) then 
-            misfit = 9999
             print *, "check make_matrix"
+            do kstep=1,nstep
+              close (100+kstep)
+            enddo
+            if (iproc.eq.0.and.saveCr) close (1192)
+            if (iproc.eq.0.and.nb_inverted_parameters.eq.0) then
+              close (8)
+            endif
+            if (nb_inverted_parameters.eq.0.and.ilog.eq.1) close (9)
             goto 333
         endif
       enddo
@@ -1361,97 +1341,10 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
            sngl(xdepth(1:nsurf,istep)),sngl(ydepth(1:nsurf,istep))
     endif
 
-    ! calculates ages
-
-    if (nb_inverted_parameters.eq.0.and.ilog.eq.1.and.agecomput.eq.1) write (9,*) 'Calculate ages' !Maxime
-
-    if (istep.eq.0) then 
-	
-      allocate (age_ahe(nsurf),age_zhe(nsurf),age_aft(nsurf),age_zft(nsurf),age_kar(nsurf),nNtl(nsurf),nNosl(nsurf),nNesr(nsurf))
-      allocate (ageESR(nsurf), ageOSL(nsurf))
-      allocate (age_bar(nsurf),age_mar(nsurf),age_har(nsurf),fissiontrack_dist(20,nsurf),grainsize(nsurf),mean_fissiontrack_length(nsurf),std_fissiontrack_dist(nsurf))
-      allocate (AUppm(nsurf),AThppm(nsurf),kinFTL_AFT(nsurf),kinFTL_AHe(nsurf)) !Maxime
-	   allocate (ASize(nsurf),ZUppm(nsurf),ZThppm(nsurf),ZSize(nsurf),EdgeAge(nsurf)) !Maxime
-	  
-      age_ahe=real(tprevious, kind=sp);age_zhe=real(tprevious, kind=sp);age_aft=real(tprevious, kind=sp);
-      age_zft=real(tprevious, kind=sp);age_kar=real(tprevious, kind=sp);age_bar=real(tprevious, kind=sp);
-      age_mar=real(tprevious, kind=sp);age_har=real(tprevious, kind=sp);
-      fissiontrack_dist=0.;nNtl=0.0;nNosl=0.0;nNesr=0.0;ageESR=0.0;mean_fissiontrack_length=0.0
-      ageOSL=0.
-          std_fissiontrack_dist = 0.
-      EdgeAge = 0.0 !Maxime
-
-    elseif (agecomput.eq.1) then !Compute the ages for all nodes in the model - Maxime
-      if (nb_inverted_parameters.eq.0.and.p%echo_input_file.gt.0) then
-        write (6,*) ''
-        write (6,*) 'Calculating ages'
-      endif
-      grainsize = real(p%grainradius, kind=sp) !Maxime
-      AUppm = real(p%AUPPM, kind=sp) !Maxime
-      AThppm = real(p%AThPPM, kind=sp) !Maxime
-      kinFTL_AFT = p%Kinetic_FTL_Parameter_value_AFT !Maxime
-      kinFTL_AHe = p%Kinetic_FTL_Parameter_value_AHe !Maxime
-      kinFTLID = p%Kinetic_FTL_Parameter !Maxime
-      Init_FTL_Model = p%Init_FTL_Model !Maxime
-      Init_FTL_value = p%Init_FTL_value !Maxime
-      rhoST = p%rhoST ! Maxime
-      D0_spec = p%D0_AHe!Maxime
-      Ea_spec = p%Ea_AHe    !Maxime
-      RDmodel = p%RDmodel !Maxime
-      ASize = real(p%ASize, kind=sp) 
-      D0z = p%D0_ZHe
-      Eaz = p%Ea_ZHe
-      RDmodelz = p%RDmodelz
-      ZSize = real(p%ZSize, kind=sp)
-      ZThppm = real(p%ZThppm, kind=sp)
-      ZUppm = real(p%ZUppm, kind=sp)
-      D0k = p%D0_KAr
-      Eak = p%Ea_KAr
-      D0b = p%D0_BAr
-      Eab = p%Ea_BAr
-      D0m = p%D0_MAr
-      Eam = p%Ea_MAr
-      D0h = p%D0_HAr
-      Eah = p%Ea_HAr
-      Alpha_Ejec_Flag = p%Alpha_Ejec_Flag !Maxime
-      durationHeating = p%duration
-      temp_heat = p%theating
-      He43_flag = p%He43_flag
-      ! Calculate thermochon ages for all surface nodes
-      call calculate_ages (jrec,nsurf,nz,istep,age_ahe,age_zhe,age_aft,age_zft,age_kar,age_bar,age_mar,age_har, &
-              fissiontrack_dist,mean_fissiontrack_length,std_fissiontrack_dist,tprevious,ftlflag,ageflag,iproc,nb_inverted_parameters,.FALSE.,grainsize,&
-              ASize,AUppm,AThppm,kinFTL_AFT,kinFTL_AHe,Init_FTL_Model,Init_FTL_value,kinFTLID,rhoST,&
-              D0_spec,Ea_spec,RDmodel,Alpha_Ejec_Flag,data_ADAM_array,&
-              D0z,Eaz,RDmodelz,ZUppm,ZThppm,ZSize,sampleID,EdgeAge,durationHeating,&
-              temp_heat,He43_flag,D0k,Eak,D0b,Eab,D0m,Eam,D0h,Eah)
-                             
-      ! Thermoluminescence calculation
-      if (nb_inverted_parameters.eq.0.and.p%age_TL_flag.ne.0.and.p%echo_input_file.gt.0) then
-        write (6,*) ''
-        write (6,*) 'Calculating TL'
-        call calculate_TL (jrec,nsurf,nz,istep,nNtl,p%TL_doser,p%TL_D0,p%TL_a,p%TL_b,p%TL_Et,p%TL_logs,p%TL_logrho,p%TL_Model)
-      endif
-          ! OSL calculation
-          if (nb_inverted_parameters.eq.0.and.p%age_OSL_flag.ne.0.and.p%echo_input_file.gt.0) then
-        write (6,*) ''
-        write (6,*) 'Calculating OSL'
-        call calculate_OSL (jrec,nsurf,nz,istep,nNosl,ageOSL,p%OSL_doser,p%OSL_D0,p%OSL_Et,p%OSL_Eu,p%OSL_logs,&
-                            p%OSL_logrho,p%OSL_Lmax,p%OSL_a,p%OSL_Model)
-        if (p%OSL_misfit_Target.eq.0) then
-            nNosl = ageOSL
-        endif
-      endif
-          ! ESR calculation
-          if (nb_inverted_parameters.eq.0.and.p%age_ESR_flag.ne.0.and.p%echo_input_file.gt.0) then
-        write (6,*) ''
-        write (6,*) 'Calculating ESR'
-        call calculate_ESR (jrec,nsurf,nz,istep,nNesr,ageESR,p%ESR_doser,p%ESR_D0,p%ESR_logs,p%ESR_Et,&
-            p%ESR_sigmaEt,p%ESR_Lmax,p%ESR_a,p%ESR_b,p%ESR_Model)
-
-        if (p%ESR_misfit_Target.eq.0) then
-            nNesr = ageESR
-        endif
-      endif                                      
+    if (istep.eq.0) then
+      call capture_surface_stage_history(0,nsurf,istep,iout,tfinal-time,xsurf,ysurf,zsurf,surface_stages(istep))
+    else
+      call capture_surface_stage_history(jrec,nsurf,istep,iout,tfinal-time,xsurf,ysurf,zsurf,surface_stages(istep))
     endif
 
     ! write output
@@ -1510,46 +1403,22 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
           exhumation(i)= real(exhumation(i)+vz+rock_advection_rate(i)+rebound_isostasy(i)/dtimesurf, kind=sp) !VKP - Maxime added isostatic rebound
       enddo
 
-      if (nb_inverted_parameters.eq.0) write (11,rec=irec) nsurf,nelemsurf,npe,agecomput,sngl(tfinal-time),sngl(xsurf),sngl(ysurf),&
-                      sngl(crust_thickness+zsurf), &
-                      exhumation,age_ahe,age_zhe,age_aft,age_zft,age_kar,age_bar,age_mar,age_har,EdgeAge, &
-                      (sngl(sum(length*fissiontrack_dist(:,j))),j=1,nsurf),nNtl,nNosl,nNesr,iconsurf
-
+      surface_stages(istep)%exhumation=exhumation
       deallocate (exhumation)
-
-      ! end store exhumation rates
-
-      write (cstep,'(i3)') istep
-      if (istep.lt.10) cstep(1:2)='00'
-      if (istep.lt.100) cstep(1:1)='0'
-      if (nb_inverted_parameters.eq.0.and.agecomput.eq.1) then
-        open (12,file=run//'/output/Ages'//cstep//'.csv',status='unknown')
-        write (12,'(a)') 'Longitude,Latitude,Height,HeApatite,HeZircon,FTApatite,' &
-              //'FTZircon,ArKFeldspar,ArBiotite,ArMuscovite,ArHornblend,' &
-              //'EdgeAge,FTApMeanTL,nNtl,nNosl,nNesr'
-        do i=1,nsurf
-          xxx=xlonmin+(xlonmax-xlonmin)*(xsurf(i)-xmin)/(xmax-xmin)
-          yyy=xlatmin+(xlatmax-xlatmin)*(ysurf(i)-ymin)/(ymax-ymin)
-          write (12,'(g12.6,15(",",g12.6))') xxx,yyy,zsurf(i)*1000,age_ahe(i),age_zhe(i),age_aft(i),age_zft(i),age_kar(i), &
-                  age_bar(i),age_mar(i),age_har(i),EdgeAge(i),sngl(sum(length*fissiontrack_dist(:,i))),nNtl(i),nNosl(i),nNesr(i)
-        enddo
-        close (12)
-        !call vtkp (lsf,nx,ny,nz,xmax-xmin,ymax-ymin,crust_thickness+zmax,istep)
-      endif
     endif
-
-    ! if (istep.ne.nstep) then
-      ! deallocate (age_ahe,age_zhe,age_aft,age_zft,age_kar,age_bar,age_mar,age_har,fissiontrack_dist,grainsize,AUppm,AThppm,kinFTL_AFT,&
-                  ! kinFTL_AHe,nNtl,nNosl,nNesr)
-          ! deallocate (ageESR,ageOSL,mean_fissiontrack_length,std_fissiontrack_dist)
-      ! deallocate (ASize,ZUppm,ZThppm,ZSize,EdgeAge)
-    ! endif
 
     ! end of surface stepping
 
+    if (istep.eq.nstep.and.istep.ne.0) then
+      call capture_thermal_histories(jrec,nsurf,nb_observation,istep,xsurf,ysurf,zsurf, &
+                                     sample_depth_x,sample_depth_y,sample_depth_z,thermal_histories)
+      call move_alloc(surface_stages,thermal_histories%surface_stages)
+    endif
     if (istep.ne.0) close (100+istep)
       
   enddo
+
+  if (.not.thermal_histories%complete) error stop 'Final surface thermal histories were not captured'
 
   !-----------------------------------------------------------------------------
   ! End loop forward in time 
@@ -1557,14 +1426,8 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
   
 
   !-----------------------------------------------------------------------------------
-  ! Predict thermochronological data at sample-specific locations and calculate misfits
+  ! Finalize solver output and buffer observations for postprocessing
   !-----------------------------------------------------------------------------------
-
-  if (p%echo_input_file.gt.0.and.nb_inverted_parameters.eq.0) then
-    write (*,*) '---------------------------------------------------------------------------------'
-    write (*,*) '------------------Computing misfit and writing output----------------------------'
-    write (*,*) '---------------------------------------------------------------------------------'
-  endif
 
 
   sample_elevation=we1*zsurf(iconsurf(1,ieo))+we2*zsurf(iconsurf(2,ieo))+ &
@@ -1583,116 +1446,8 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
     close (8)
   endif
 
-  if (iproc.eq.0.and.nb_inverted_parameters.eq.0) then
-    close (11)
-    open (11,file=run//'/output/Ages.out',status='unknown',access='direct', recl=4)
-    write (11,rec=irec*(5+17*nsurf+npe*nelemsurf)+1) -1
-    close (11)
-  endif
-
   if (nb_inverted_parameters.eq.0.and.ilog.eq.1) close (9)
 
-  ! calculate misfit
-  ! added by Jean to change misfit to slope rather than exact ages
-  ! (4/6/2008)
-  if (nb_inverted_parameters.eq.0.and.nb_observation_thermochronometers.gt.0) open (13,file=run//'/output/CompareAGE.csv',status='unknown')
-  misfit = 9999.d0
-  nmisfit1=0
-  misfit1 = 0.d0
-  nhe=0
-  nft=0
-  nheZ=0
-  nftZ=0
-  narK=0
-  narB=0
-  narM=0
-  narH=0
-  ! Read observations
-  read (7,*) nb_observation_thermochronometers,nb_observation_tt_paths,nb_observation_he43,nb_observation_tl,nb_observation_osl,nb_observation_esr
-  if (nb_observation_thermochronometers.lt.0) nb_observation_thermochronometers=-nb_observation_thermochronometers
-  if (nb_observation_tt_paths.lt.0) nb_observation_tt_paths=-nb_observation_tt_paths
-  if (nb_observation_he43.lt.0) nb_observation_he43=-nb_observation_he43
-  if (nb_observation_tl.lt.0) nb_observation_tl=-nb_observation_tl
-
-  ! Total number of observations
-  ! nb_observation_thermochronometers: ages, nb_observation_tt_paths: Tt, nb_observation_he43: 43He, nb_observation_tl: TSL
-  nb_observation=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+nb_observation_esr
-  allocate (lonobs(nb_observation),latobs(nb_observation))
-  allocate (aheoreg(nb_observation),ahepreg(nb_observation),hheoreg(nb_observation))
-  allocate (aftoreg(nb_observation),aftpreg(nb_observation),hftoreg(nb_observation))
-  allocate (aheZoreg(nb_observation),aheZpreg(nb_observation),hheZoreg(nb_observation))
-  allocate (aftZoreg(nb_observation),aftZpreg(nb_observation),hftZoreg(nb_observation))
-  allocate (aarKoreg(nb_observation),aarKpreg(nb_observation),harKoreg(nb_observation))
-  allocate (aarBoreg(nb_observation),aarBpreg(nb_observation),harBoreg(nb_observation))
-  allocate (aarMoreg(nb_observation),aarMpreg(nb_observation),harMoreg(nb_observation))
-  allocate (aarHoreg(nb_observation),aarHpreg(nb_observation),harHoreg(nb_observation))
-  allocate (hpreg(nb_observation))
-  allocate (hei(nb_observation),agehe(nb_observation),ageheZ(nb_observation),ageft(nb_observation),ageftZ(nb_observation), &
-        agearB(nb_observation),agearK(nb_observation),agearM(nb_observation),agearH(nb_observation),observed_fissiontrack_dist(20,nb_observation), &
-        predicted_ttpath_temperature(1024,nb_observation),predicted_mean_fissiontrack_length(nb_observation),predicted_std_fissiontrack_dist(nb_observation))
-  
-  agehe = -9999
-  ageheZ = -9999
-  ageft = -9999
-  ageftZ = -9999
-  agearB = -9999
-  agearK = -9999
-  agearM = -9999
-  agearH = -9999
-  predicted_mean_fissiontrack_length = -9999
-  predicted_std_fissiontrack_dist = -9999
-
-  if (nb_inverted_parameters.eq.0.and.nb_observation_thermochronometers.gt.0) write (13,'(a,64(",",a))') 'SAMPLE','LON','LAT','HEIGHTOBS','HEIGHTPRED', &
-        'AHEOBS','AHEPRED','AFTOBS','AFTPRED','ZHEOBS','ZHEPRED','ZFTOBS','ZFTPRED', &
-        'KAROBS','KARPRED','BAROBS','BARPRED','MAROBS','MARPRED','HAROBS','HARPRED',& 
-        'MFTLOBS','MFTLPRED','DMFTLOBS','DMFTLPRED',&
-        'FT01OBS','FT01PRED','FT02OBS','FT02PRED','FT03OBS','FT03PRED','FT04OBS','FT04PRED', &
-        'FT05OBS','FT05PRED','FT06OBS','FT06PRED','FT07OBS','FT07PRED','FT08OBS','FT08PRED', &
-        'FT09OBS','FT09PRED','FT10OBS','FT10PRED','FT11OBS','FT11PRED','FT12OBS','FT12PRED', &
-        'FT13OBS','FT13PRED','FT14OBS','FT14PRED','FT15OBS','FT15PRED','FT16OBS','FT16PRED', &
-        'FT17OBS','FT17PRED','FT18OBS','FT18PRED','FT19OBS','FT19PRED','FT20OBS','FT20PRED'
-
-  if (saveTt.and.nb_inverted_parameters.eq.0) open (82,file=run//'/output/TimeTemperaturePaths.csv',status='unknown')
-    ageflagp=1
-
-   ! Read some sample characteristic for the prediction of thermochronometric data
-    do iobs=1,nb_observation_thermochronometers
-      read (7,*) sampleID_array(iobs),dummy,dummy,dummy,dummy,dummy,dummy, &
-        dummy,dummy,dummy,dummy,dummy,dummy, &
-        dummy,dummy,dummy,dummy,dummy,dummy, &
-        (dummy,i=1,20),dummy,observed_mean_fissiontrack_length,observed_std_fissiontrack_dist,grainsize(iobs),ieobs,wobs1,wobs2,wobs3,wobs4,ASize(iobs),AUppm(iobs),& 
-        AThppm(iobs),kinFTL_AFT(iobs),kinFTL_AHe(iobs),ZUppm(iobs),ZThppm(iobs),ZSize(iobs)!Maxime
-    enddo
-
-    do iobs=1,nb_observation_thermochronometers
-      backspace (7)
-    enddo
-
-    ! Set kinetic parameters values from input
-    rhoST = p%rhoST
-    ftlflag = p%FT_code_flag
-    kinFTLID = p%Kinetic_FTL_Parameter !Maxime
-    Init_FTL_Model = p%Init_FTL_Model !Maxime
-    Init_FTL_value = p%Init_FTL_value !Maxime
-    D0k = p%D0_KAr
-    Eak = p%Ea_KAr
-    D0b = p%D0_BAr
-    Eab = p%Ea_BAr
-    D0m = p%D0_MAr
-    Eam = p%Ea_MAr
-    D0h = p%D0_HAr
-    Eah = p%Ea_HAr
-
-    ! Predict the ages (thermochronometers: Ahe, Aft, zhe, zft, kar, bar, mar, har)
-    call calculate_ages (jrec,nb_observation_thermochronometers,nz,400,agehe,ageheZ,ageft,ageftZ,agearK,agearB,agearM,agearH, &
-              observed_fissiontrack_dist,predicted_mean_fissiontrack_length,predicted_std_fissiontrack_dist,tprevious,ftlflag,ageflag,iproc,nb_inverted_parameters,saveTt,grainsize,&
-              ASize,AUppm,AThppm,kinFTL_AFT,kinFTL_AHe,Init_FTL_Model,Init_FTL_value,kinFTLID,rhoST,&
-              D0_spec,Ea_spec,RDmodel,Alpha_Ejec_Flag,data_ADAM_array,&
-              D0z,Eaz,RDmodelz,ZUppm,ZThppm,ZSize,sampleID_array,EdgeAge,durationHeating,&
-              temp_heat,0,D0k,Eak,D0b,Eab,D0m,Eam,D0h,Eah)  
-                       
-    if (saveTt) close (82)
-        
     ! Save PTT path for all surface nodes, to compute cooling rates - Maxime
       if (saveCr) then
           open (15,file=run//'/output/CoolingRates.csv',status='unknown')
@@ -1717,950 +1472,64 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
       close (15)
       close (1192) !Maxime
         endif
+
        
-    ! compute misfit for ages
-    nmisfit1 = 0
-    misfit1 = 0.
-    misfitAHE = 0.
-    nmisfitAHE = 0
-    misfitAFT = 0.
-    nmisfitAFT = 0
-    misfitZHE = 0.
-    nmisfitZHE = 0
-    misfitZFT = 0.
-    nmisfitZFT = 0
-    misfitKAR = 0.
-    nmisfitKAR = 0
-    misfitBAR = 0.
-    nmisfitBAR = 0
-    misfitMAR = 0.
-    nmisfitMAR = 0
-    misfitHAR = 0.
-    nmisfitHAR = 0
-    misfitMFTL = 0.
-    nmisfitMFTL = 0
-    misfitDMFTL = 0.
-    misfitres = 0.
-    LL_ThL = 0.
-    LL_OSL = 0.
-    LL_ESR = 0.
-    LL_AHE = 0.
-    LL_AFT = 0.
-    LL_ZHE = 0.
-    LL_ZFT = 0.
-    LL_KAR = 0.
-    LL_BAR = 0.
-    LL_MAR = 0.
-    LL_HAR = 0.
-    LL_MFTL = 0.
-    LL_DMFTL = 0.
-    LL_total = 0.
-    
-    ! ------------------------------------------------------------------------------------------------
-    ! Read observed thermocrhonological ages
-    ! ------------------------------------------------------------------------------------------------  
-    do iobs=1,nb_observation_thermochronometers
-      ! Read observed ages with errors
-      read (7,*) sampleID,xlonobs,xlatobs,ageheobs,dageheobs,ageftobs,dageftobs, & ! By Xav
-          ageheZobs,dageheZobs,ageftZobs,dageftZobs,agearKobs,dagearKobs, &
-          agearBobs,dagearBobs,agearMobs,dagearMobs,agearHobs,dagearHobs, &
-          tlobs,observed_sample_elevation,observed_mean_fissiontrack_length,observed_std_fissiontrack_dist,dummy,ieobs,wobs1,wobs2,wobs3,wobs4   ! By Xav
-      ! Observed elevation on input DEM
-      hei(iobs)= real(wobs1*zsurf(iconsurf(1,ieobs)) &
-          +wobs2*zsurf(iconsurf(2,ieobs)) &
-          +wobs3*zsurf(iconsurf(3,ieobs)) &
-          +wobs4*zsurf(iconsurf(npe,ieobs)), kind=sp) * 1000.
-      if (observed_sample_elevation.lt.0.0) then
-        hei(iobs)= real(hei(iobs)- (hei(iobs)+min(0.d0,observed_sample_elevation)), kind=sp)
-      endif
-      lonobs(iobs)= real(xlonobs, kind=sp)
-      latobs(iobs)= real(xlatobs, kind=sp)
-      if (ageheobs.gt.0.) then
-        nhe=nhe+1
-        ahepreg(nhe)=agehe(iobs)
-        aheoreg(nhe)=ageheobs
-        hheoreg(nhe)=hei(iobs)
-      endif
-      if (ageftobs.gt.0.) then
-        nft=nft+1
-        aftpreg(nft)=ageft(iobs)
-        aftoreg(nft)=ageftobs
-        hftoreg(nft)=hei(iobs)
-      endif
-      if (ageheZobs.gt.0.) then
-        nheZ=nheZ+1
-        aheZpreg(nheZ)=ageheZ(iobs)
-        aheZoreg(nheZ)=ageheZobs
-        hheZoreg(nheZ)=hei(iobs)
-      endif
-      if (ageftZobs.gt.0.) then
-        nftZ=nftZ+1
-        aftZpreg(nftZ)=ageftZ(iobs)
-        aftZoreg(nftZ)=ageftZobs
-        hftZoreg(nftZ)=hei(iobs)
-      endif
-      if (agearKobs.gt.0.) then
-        narK=narK+1
-        aarKpreg(narK)=agearK(iobs)
-        aarKoreg(narK)=agearKobs
-        harKoreg(narK)=hei(iobs)
-      endif
-      if (agearBobs.gt.0.) then
-        narB=narB+1
-        aarBpreg(narB)=agearB(iobs)
-        aarBoreg(narB)=agearBobs
-        harBoreg(narB)=hei(iobs)
-      endif
-      if (agearMobs.gt.0.) then
-        narM=narM+1
-        aarMpreg(narM)=agearM(iobs)
-        aarMoreg(narM)=agearMobs
-        harMoreg(narM)=hei(iobs)
-      endif
-      if (agearHobs.gt.0.) then
-        narH=narH+1
-        aarHpreg(narH)=agearH(iobs)
-        aarHoreg(narH)=agearHobs
-        harHoreg(narH)=hei(iobs)
-      endif
-      
-      hpreg(iobs)=hei(iobs)
-      ! Write observed and predicted ages
-      if (p%lon0.lt.0) xlonobs = xlonobs - 360 
-      if (nb_inverted_parameters.eq.0.and.nb_observation_thermochronometers.gt.0) write (13,'(A,",",g12.6,63(",",g12.6))') trim(sampleID),xlonobs,xlatobs,observed_sample_elevation,hei(iobs), &
-            ageheobs,agehe(iobs),ageftobs,ageft(iobs),ageheZobs,ageheZ(iobs), &
-            ageftZobs,ageftZ(iobs), &
-            agearKobs,agearK(iobs),agearBobs,agearB(iobs),agearMobs,agearM(iobs),agearHobs,agearH(iobs),&
-            observed_mean_fissiontrack_length,predicted_mean_fissiontrack_length(iobs),observed_std_fissiontrack_dist,predicted_std_fissiontrack_dist(iobs),(tlobs(i),observed_fissiontrack_dist(i,iobs),i=1,20)
-              
-      ! ------------------------------------------------------------------------------------------------
-      ! Compute misfit for each thermochronometer
-      ! ------------------------------------------------------------------------------------------------
+  ! Read observations for post-processing
+  read (7,*) nb_observation_thermochronometers,nb_observation_tt_paths,nb_observation_he43,nb_observation_tl,nb_observation_osl,nb_observation_esr
+  if (nb_observation_thermochronometers.lt.0) nb_observation_thermochronometers=-nb_observation_thermochronometers
+  if (nb_observation_tt_paths.lt.0) nb_observation_tt_paths=-nb_observation_tt_paths
+  if (nb_observation_he43.lt.0) nb_observation_he43=-nb_observation_he43
+  if (nb_observation_tl.lt.0) nb_observation_tl=-nb_observation_tl
 
-      datafit = 0
-      misfitflag = p%misfit_function
-      error_pred = real(p%error_predictions, kind=sp)
-      ! AHE
-      if (ageheobs.gt.0.) then
-          call misfit_calculation (misfitflag,ageheobs,agehe(iobs),dageheobs,misfitres,error_pred,datafit)
-          misfitAHE = misfitAHE+misfitres
-          misfit1=misfit1+misfitres
-          call LL_calculation (misfitflag,ageheobs,agehe(iobs),dageheobs,LL_results,error_pred)
-          LL_AHE = LL_AHE + LL_results
-          nmisfit1=nmisfit1+1
-          nmisfitAHE = nmisfitAHE +1
-      endif
-          ! AFT
-      if (ageftobs.gt.0.) then
-          call misfit_calculation (misfitflag,ageftobs,ageft(iobs),dageftobs,misfitres,error_pred,datafit)
-          misfitAFT=misfitAFT+misfitres
-          misfit1=misfit1+misfitres
-          call LL_calculation (misfitflag,ageftobs,ageft(iobs),dageftobs,LL_results,error_pred)
-          LL_AFT = LL_AFT + LL_results
-          nmisfitAFT = nmisfitAFT +1
-          nmisfit1=nmisfit1+1
-          ! on MFTL ?
-          if (ageflag(9).eq.1.and.observed_mean_fissiontrack_length.gt.0.) then
-        ! print *, 'MFTL obs = ', observed_mean_fissiontrack_length, observed_std_fissiontrack_dist, predicted_mean_fissiontrack_length(iobs)+1e-6, predicted_std_fissiontrack_dist(iobs)
-            MFTL_unc = real(p%MFTL_error) * real(observed_mean_fissiontrack_length)
-            MFTL_std_unc = real(p%MFTL_std_error) * real(observed_std_fissiontrack_dist)
-            call misfit_calculation (misfitflag,real(observed_mean_fissiontrack_length),real(predicted_mean_fissiontrack_length(iobs))+1e-6,&
-                                          MFTL_unc,misfitres,error_pred,datafit)
-            misfitMFTL=misfitMFTL+misfitres
-            misfit1=misfit1+misfitres
-           call misfit_calculation (misfitflag,real(observed_std_fissiontrack_dist),real(predicted_std_fissiontrack_dist(iobs))+1e-6,&
-                                          MFTL_std_unc,misfitres,error_pred,datafit)
-            misfitDMFTL=misfitDMFTL+misfitres
-            misfit1=misfit1+misfitres
-            nmisfitMFTL = nmisfitMFTL + 1
-                
-                call LL_calculation (misfitflag,real(observed_mean_fissiontrack_length),real(predicted_mean_fissiontrack_length(iobs))+1e-6,&
-                                       MFTL_unc,LL_results,error_pred)
-                LL_MFTL = LL_MFTL + LL_results
-                call LL_calculation (misfitflag,real(observed_std_fissiontrack_dist),real(predicted_std_fissiontrack_dist(iobs))+1e-6,&
-                                         MFTL_std_unc,LL_results,error_pred)
-                LL_DMFTL = LL_DMFTL + LL_results
-                nmisfit1=nmisfit1+2
-              endif
-      endif
-          !ZHE
-      if (ageheZobs.gt.0.) then
-        call misfit_calculation (misfitflag,ageheZobs,ageheZ(iobs),dageheZobs,misfitres,error_pred,datafit)
-        misfitZHE=misfitZHE+misfitres
-        misfit1=misfit1+misfitres
-        call LL_calculation (misfitflag,ageheZobs,ageheZ(iobs),dageheZobs,LL_results,error_pred)
-        LL_ZHE = LL_ZHE + LL_results
-        nmisfit1=nmisfit1+1
-        nmisfitZHE = nmisfitZHE +1
-      endif
-      !ZFT
-      if (ageftZobs.gt.0.) then
-        call misfit_calculation (misfitflag,ageftZobs,ageftZ(iobs),dageftZobs,misfitres,error_pred,datafit)
-        misfitZFT=misfitZFT+misfitres
-        misfit1=misfit1+misfitres
-        call LL_calculation (misfitflag,ageftZobs,ageftZ(iobs),dageftZobs,LL_results,error_pred)
-        LL_ZFT = LL_ZFT + LL_results
-        nmisfit1=nmisfit1+1
-        nmisfitZFT = nmisfitZFT +1
-      endif
-      ! KAR
-      if (agearKobs.gt.0.) then
-        call misfit_calculation (misfitflag,agearKobs,agearK(iobs),dagearKobs,misfitres,error_pred,datafit)
-        misfitKAR=misfitKAR+misfitres
-        misfit1=misfit1+misfitres
-        call LL_calculation (misfitflag,agearKobs,agearK(iobs),dagearKobs,LL_results,error_pred)
-        LL_KAR = LL_KAR + LL_results
-        nmisfit1=nmisfit1+1
-        nmisfitKAR = nmisfitKAR +1
-      endif
-      if (agearBobs.gt.0.) then
-        call misfit_calculation (misfitflag,agearBobs,agearB(iobs),dagearBobs,misfitres,error_pred,datafit)
-        misfitBAR=misfitBAR+misfitres
-        misfit1=misfit1+misfitres
-        call LL_calculation (misfitflag,agearBobs,agearB(iobs),dagearBobs,LL_results,error_pred)
-        LL_BAR = LL_BAR + LL_results
-        nmisfit1=nmisfit1+1
-        nmisfitBAR = nmisfitBAR +1
-      endif
-      if (agearMobs.gt.0.) then
-        call misfit_calculation (misfitflag,agearMobs,agearM(iobs),dagearMobs,misfitres,error_pred,datafit)
-        misfitMAR=misfitMAR+misfitres
-        misfit1=misfit1+misfitres
-        call LL_calculation (misfitflag,agearMobs,agearM(iobs),dagearMobs,LL_results,error_pred)
-        LL_MAR = LL_MAR + LL_results
-        nmisfit1=nmisfit1+1
-        nmisfitMAR = nmisfitMAR +1
-      endif
-      if (agearHobs.gt.0.) then
-        call misfit_calculation (misfitflag,agearHobs,agearH(iobs),dagearHobs,misfitres,error_pred,datafit)
-        misfitHAR=misfitHAR+misfitres
-        misfit1=misfit1+misfitres
-        call LL_calculation (misfitflag,agearHobs,agearH(iobs),dagearHobs,LL_results,error_pred)
-        LL_HAR = LL_HAR + LL_results
-        nmisfit1=nmisfit1+1
-        nmisfitHAR = nmisfitHAR +1
-      endif
-        
-      !############### Misfit for Track length distribution ##############################
-      nmisfit1a=0
-      misfit1a=0.
-      if (tlobs(1).gt.-1.d-3) then
-        do j=1,20
-          misfit1a= real(misfit1a+(tlobs(j)-observed_fissiontrack_dist(j,iobs))**2, kind=sp)
-          nmisfit1a=nmisfit1a+1
-        enddo
-      endif
-    enddo
+  call read_sample_observations(7,nb_observation_thermochronometers,postprocessing_state%sample_observations)
+  call read_tt_observations(7,nb_observation_tt_paths,postprocessing_state%tt_observations)
+  call read_he43_observations(7,nb_observation_he43,postprocessing_state%he43_observations)
+  call read_tl_observations(7,nb_observation_tl,postprocessing_state%tl_observations)
+  call read_osl_observations(7,nb_observation_osl,postprocessing_state%osl_observations)
+  call read_esr_observations(7,nb_observation_esr,postprocessing_state%esr_observations)
 
-    LL_total = LL_AHE + LL_AFT + LL_ZHE + LL_ZFT + LL_KAR + LL_MAR + LL_BAR + LL_HAR + LL_MFTL + LL_DMFTL
-
-    ! ------------------------------------------------------------------------------------------------
-    ! Misfit calculation for age-elevation relationships
-    ! ------------------------------------------------------------------------------------------------
-    ! if the flag mftflag is set, misfit1 is replaced by a misfit on the slope of the age-elevation relationship for each chronometer
-
-    if (mftflag.eq.1) then
-      nmisfit1=0
-      misfit1=0.
-      if (nhe.gt.1) call regression (aheoreg,hheoreg,nhe,aheom,hheom,heoi,heos)
-      if (nft.gt.1) call regression (aftoreg,hftoreg,nft,aftom,hftom,ftoi,ftos)
-      if (nheZ.gt.1) call regression (aheZoreg,hheZoreg,nheZ,aheZom,hheZom,heZoi,heZos)
-      if (nftZ.gt.1) call regression (aftZoreg,hftZoreg,nftZ,aftZom,hftZom,ftZoi,ftZos)
-      if (narK.gt.1) call regression (aarKoreg,harKoreg,narK,aarKom,harKom,arKoi,arKos)
-      if (narB.gt.1) call regression (aarBoreg,harBoreg,narB,aarBom,harBom,arBoi,arBos)
-      if (narM.gt.1) call regression (aarMoreg,harMoreg,narM,aarMom,harMom,arMoi,arMos)
-      if (narH.gt.1) call regression (aarHoreg,harHoreg,narH,aarHom,harHom,arHoi,arHos)
-      if (nb_observation.gt.1) call regression (ahepreg,hpreg,nb_observation,ahepm,hhepm,hepi,heps)
-      if (nb_observation.gt.1) call regression (aftpreg,hpreg,nb_observation,aftpm,hftpm,ftpi,ftps)
-      if (nb_observation.gt.1) call regression (aheZpreg,hpreg,nb_observation,aheZpm,hheZpm,heZpi,heZps)
-      if (nb_observation.gt.1) call regression (aftZpreg,hpreg,nb_observation,aftZpm,hftZpm,ftZpi,ftZps)
-      if (nb_observation.gt.1) call regression (aarKpreg,hpreg,nb_observation,aarKpm,harKpm,arKpi,arKps)
-      if (nb_observation.gt.1) call regression (aarBpreg,hpreg,nb_observation,aarBpm,harBpm,arBpi,arBps)
-      if (nb_observation.gt.1) call regression (aarMpreg,hpreg,nb_observation,aarMpm,harMpm,arMpi,arMps)
-      if (nb_observation.gt.1) call regression (aarHpreg,hpreg,nb_observation,aarHpm,harHpm,arHpi,arHps)
-      misfit = 9999.d0
-      if (nhe.gt.1) then
-        misfitAHE = real(misfitAHE+(abs(heos-heps)**2/abs(heos)**2+abs(aheom-ahepm)**2/abs(aheom)**2), kind=sp)
-        misfit1= real(misfit1+(abs(heos-heps)**2/abs(heos)**2+abs(aheom-ahepm)**2/abs(aheom)**2), kind=sp)
-        nmisfit1=nmisfit1+2
-      endif
-      if (nft.gt.1) then
-        misfitAFT = real(misfitAFT+(abs(ftos-ftps)**2/abs(ftos)**2+abs(aftom-aftpm)**2/abs(aftom)**2), kind=sp)
-        misfit1=real(misfit1+(abs(ftos-ftps)**2/abs(ftos)**2+abs(aftom-aftpm)**2/abs(aftom)**2), kind=sp)
-        nmisfit1=nmisfit1+2
-      endif
-      if (nheZ.gt.1) then
-        misfitZHE = real(misfitZHE+(abs(heZos-heZps)**2/abs(heZos)**2+abs(aheZom-aheZpm)**2/abs(aheZom)**2), kind=sp)
-        misfit1=real(misfit1+(abs(heZos-heZps)**2/abs(heZos)**2+abs(aheZom-aheZpm)**2/abs(aheZom)**2), kind=sp)
-        nmisfit1=nmisfit1+2
-      endif
-      if (nftZ.gt.1) then
-        misfitZFT = real(misfitZFT+(abs(ftZos-ftZps)**2/abs(ftZos)**2+abs(aftZom-aftZpm)**2/abs(aftZom)**2), kind=sp)
-        misfit1=real(misfit1+(abs(ftZos-ftZps)**2/abs(ftZos)**2+abs(aftZom-aftZpm)**2/abs(aftZom)**2), kind=sp)
-        nmisfit1=nmisfit1+2
-      endif
-      if (narK.gt.1) then
-        misfitKAR = real(misfitKAR+(abs(arKos-arKps)**2/abs(arKos)**2+abs(aarKom-aarKpm)**2/abs(aarKom)**2), kind=sp)
-        misfit1=real(misfit1+(abs(arKos-arKps)**2/abs(arKos)**2+abs(aarKom-aarKpm)**2/abs(aarKom)**2), kind=sp)
-        nmisfit1=nmisfit1+2
-      endif
-      if (narB.gt.1) then
-        misfitBAR = real(misfitBAR+(abs(arBos-arBps)**2/abs(arBos)**2+abs(aarBom-aarBpm)**2/abs(aarBom)**2), kind=sp)
-        misfit1=real(misfit1+(abs(arBos-arBps)**2/abs(arBos)**2+abs(aarBom-aarBpm)**2/abs(aarBom)**2), kind=sp)
-        nmisfit1=nmisfit1+2
-      endif
-      if (narM.gt.1) then
-        misfitMAR = real(misfitMAR+(abs(arMos-arMps)**2/abs(arMos)**2+abs(aarMom-aarMpm)**2/abs(aarMom)**2), kind=sp)
-        misfit1=real(misfit1+(abs(arMos-arMps)**2/abs(arMos)**2+abs(aarMom-aarMpm)**2/abs(aarMom)**2), kind=sp)
-        nmisfit1=nmisfit1+2
-      endif
-      if (narH.gt.1) then
-        misfitHAR = real(misfitHAR+(abs(arHos-arHps)**2/abs(arHos)**2+abs(aarHom-aarHpm)**2/abs(aarHom)**2), kind=sp)
-        misfit1=real(misfit1+(abs(arHos-arHps)**2/abs(arHos)**2+abs(aarHom-aarHpm)**2/abs(aarHom)**2), kind=sp)
-        nmisfit1=nmisfit1+2
-      endif
-    endif
-    ! ------------------------------------------------------------------------------------------------
-    ! End misfit calculation for age-elevation relationships
-    ! ------------------------------------------------------------------------------------------------
-
-    if (nb_inverted_parameters.eq.0.and.nb_observation_thermochronometers.gt.0) close (13)
-
-    ! ------------------------------------------------------------------------------------------------
-    ! Compute misfit for observed thermal histories (if provided)
-    ! ------------------------------------------------------------------------------------------------
-
-    if (nb_inverted_parameters.eq.0.and.nb_observation_tt_paths.gt.0) then
-      open (13,file=run//'/output/CompareTT.csv',status='unknown')
-      write (13,'(a,4(",",a))') 'LON','LAT','TIME','TEMP','TEMPPRED'
-    endif
-
-    nb_tt_paths=0
-    do iobs=nb_observation_thermochronometers+1,nb_observation_thermochronometers+nb_observation_tt_paths
-      read (7,*) xlonobs,xlatobs,nb_tt_paths(iobs),(ttpath_time(j,iobs),ttpath_temperature(j,iobs),errortemphist(j,iobs),j=1,nb_tt_paths(iobs)), &
-                   observed_sample_elevation,ieobs,wobs1,wobs2,wobs3,wobs4   ! By Xav
-      hei(iobs)=real(wobs1*zsurf(iconsurf(1,ieobs)) &
-                 +wobs2*zsurf(iconsurf(2,ieobs)) &
-                 +wobs3*zsurf(iconsurf(3,ieobs)) &
-                 +wobs4*zsurf(iconsurf(npe,ieobs)), kind=sp) *1000.
-      if (observed_sample_elevation.lt.0.0) then
-        hei(iobs)= real(hei(iobs)- (hei(iobs)+min(0.d0,observed_sample_elevation)), kind=sp)
-      endif
-      lonobs(iobs)=real(xlonobs, kind=sp)
-      latobs(iobs)=real(xlatobs, kind=sp)
-    enddo
-
-    call calculate_ttpath (jrec,nb_observation,nz,400,nb_tt_paths,ttpath_time,predicted_ttpath_temperature,iproc,nb_inverted_parameters)
-
-    nmisfit2 = 0
-    misfit2 = 0.
-    do iobs=nb_observation_thermochronometers+1,nb_observation_thermochronometers+nb_observation_tt_paths
-      if (nb_inverted_parameters.eq.0.and.nb_observation_tt_paths.gt.0) write (13,'(g15.9,",",g15.9)') lonobs(iobs),latobs(iobs)
-      do j=1,nb_tt_paths(iobs)
-        if (predicted_ttpath_temperature(j,iobs).gt.-9998.d0) then
-          call misfit_calculation (misfitflag,ttpath_temperature(j,iobs),predicted_ttpath_temperature(j,iobs),errortemphist(j,iobs),misfitres,&
-                                    error_pred,datafit)
-          misfit2=misfit2+misfitres
-          nmisfit2=nmisfit2+1
-        endif
-        if (nb_inverted_parameters.eq.0.and.nb_observation_tt_paths.gt.0) write (13,'(g15.9,2(",",g15.9))') ttpath_time(j,iobs),ttpath_temperature(j,iobs),predicted_ttpath_temperature(j,iobs)
-      enddo
-    enddo
-
-    if (nb_inverted_parameters.eq.0.and.nb_observation_tt_paths.gt.0) close (13)
-
-    ! ------------------------------------------------------------------------------------------------
-    ! Compute misfit for 43He thermochronometers (if provided)
-    ! ------------------------------------------------------------------------------------------------
-
-    if (nb_inverted_parameters.eq.0.and.nb_observation_he43.gt.0) then
-      open (133,file=run//'/output/Compare43HE.csv',status='unknown')
-      write (133,'(128(a,","))') 'SAMPLE','AGE43OBS','AGE43PRED','RELEASED',&
-      'RELEASEDPRED','AGERELEASED','AGERELEASEDPRED','ARELEJEC'
-    endif
-
-    nb_heatingsteps=0
-    ! Loop over 4He/3He data
-    do iobs=nb_observation_thermochronometers+nb_observation_tt_paths+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43
-      read (7,*) sampleID_array(iobs),xlonobs,xlatobs,size43He_array(iobs),age43He(iobs),dage43He(iobs),nb_heatingsteps(iobs), &
-                  Uppm43_array(iobs),Thppm43_array(iobs),rmr043_array(iobs),(theating(j,iobs),duration(j,iobs),released(j,iobs), &
-                  dreleased(j,iobs),agereleased(j,iobs),dagereleased(j,iobs),j=1,nb_heatingsteps(iobs)), &
-                   observed_sample_elevation,ieobs,wobs1,wobs2,wobs3,wobs4   ! By Xav and Maxime added Uppm43 and Thppm43
-      
-      hei(iobs)=real(wobs1*zsurf(iconsurf(1,ieobs)) &
-                 +wobs2*zsurf(iconsurf(2,ieobs)) &
-                 +wobs3*zsurf(iconsurf(3,ieobs)) &
-                 +wobs4*zsurf(iconsurf(npe,ieobs)), kind=sp) * 1000.
-      if (observed_sample_elevation.lt.0.0) then
-        hei(iobs)= real(hei(iobs)- (hei(iobs)+min(0.d0,observed_sample_elevation)), kind=sp)
-      endif
-
-      lonobs(iobs)=real(xlonobs, kind=sp)
-      latobs(iobs)=real(xlatobs, kind=sp)
-    enddo
-    allocate (time43He(jrec,nb_observation),temperature43He(jrec,nb_observation))
-    ! Extract Tt path at sample location
-    call extract_ttpath (jrec,nb_observation,nz,400,time43He,temperature43He,iproc,nb_inverted_parameters)
-
-    nmisfit3 = 0
-    misfit3 = 0.
-    nmisfit3a = 0
-    misfit3a = 0.
-    ! Loop over 4He/3He data
-    do iobs=nb_observation_thermochronometers+nb_observation_tt_paths+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43
-      nb_heating = nb_heatingsteps(iobs) 
-      allocate (releasedp(nb_heating),agereleasedp(nb_heating),He43_Ejec(nb_heating),ageTimeAHe(jrec))
-      rmr043 = rmr043_array(iobs)
-      size43He = size43He_array(iobs)
-      Thppm43 = Thppm43_array(iobs)
-      Uppm43 = Uppm43_array(iobs)
-      kinFTL_AHe = p%Kinetic_FTL_Parameter_value_AHe
-      if (ageflag(1).eq.1) then ! If AHe prediction
-          He43_inv_flag = p%He43_inv_flag
-          He43_flag = p%He43_flag
-
-          call Compute_rmr0(rmr043, kinFTLID)
-          ! print *, 'print values'
-          ! print *, age43He(iobs), dage43He(iobs)
-          ! print *, rmr043
-          ! print *, size43He
-          ! print *, Thppm43
-          ! print *, Uppm43
-          ! print *, jrec, nb_heating
-          ! print *, 'end print values'
-          call Hediff(time43He(:,iobs), temperature43He(:,iobs), jrec, duration(1:nb_heating,iobs), &
-                theating(1:nb_heating,iobs), nb_heating,age43Hep, size43He, Alpha_Ejec_Flag,&
-                RDmodel,Uppm43,Thppm43,D0_spec,Ea_spec,rmr043,ageTimeAHe,He43_flag,agereleasedp,releasedp,&
-                He43_Ejec,agereleased(1:nb_heating,iobs),released(1:nb_heating,iobs),&
-                He43_inv_flag,data_ADAM_array,1,0)
-      else ! Farley et al. (2000)
-          call Diffusion1D (time43He(1,iobs),temperature43He(1,iobs),jrec,theating(1,iobs),duration(1,iobs),nb_heating, &
-                          age43Hep,releasedp,agereleasedp,size43He)
-      endif !Maxime     
-     
-      ! If want to calculate misfit on Normalized step age, compute step age
-      if (He43_inv_flag.eq.1) then 
-        allocate (StepAgeObs(nb_heating),StepAgePred(nb_heating),relError(nb_heating))
-        do i=1,nb_heating
-          StepAgeObs(i) = agereleased(i,iobs)/He43_Ejec(i)*age43He(iobs)
-          StepAgePred(i) = agereleasedp(i)/He43_Ejec(i)*age43Hep
-          relError(i) = dagereleased(i,iobs)/agereleased(i,iobs)
-        enddo
-        maxStepAgeObs = maxval(StepAgeObs(:))
-        maxStepAgePred = maxval(StepAgePred(:))
-      endif
-          
-      ! Compute misfit for each heating step
-      ! open (71,file=run//'/NA/He43.csv',status='old',position='append', action='write')
-      do i=1,nb_heating
-        if (He43_inv_flag.eq.0) then ! Compute misfit on Rstep/Rbulk spectrum
-          call misfit_calculation_DP (misfitflag,agereleasedp(i),agereleased(i,iobs),dagereleased(i,iobs),&
-                                            real(misfitres, kind=dp))
-        elseif (He43_inv_flag.eq.1) then ! Compute misfit on normalized step age
-          StepAgeObs(i) = StepAgeObs(i)/age43He(iobs)
-          StepAgePred(i) = StepAgePred(i)/age43Hep
-          relError(i) = relError(i)*StepAgeObs(i)
-          call misfit_calculation_DP (misfitflag,StepAgePred(i),StepAgeObs(i),relError(i),real(misfitres, kind=dp))
-        endif
-        misfitres = real(misfitres, kind=sp)
-        misfit3=misfit3+misfitres
-        nmisfit3=nmisfit3+1
-        if (nb_inverted_parameters.eq.0.and.nb_observation_he43.gt.0) write (133,'(a,7(",",g12.6))') trim(sampleID_array(iobs)),age43He(iobs),age43Hep,&
-                    released(i,iobs),releasedp(i), agereleased(i,iobs),agereleasedp(i),He43_Ejec(i)
-        
-        ! write (71,'(a,7(",",g12.6))') trim(sampleID_array(iobs)),age43He(iobs),age43Hep,&
-        !             released(i,iobs),releasedp(i), agereleased(i,iobs),agereleasedp(i),He43_Ejec(i)
-        
-      enddo
-      ! close (71)
-        
-      if (He43_inv_flag.eq.1) then
-        deallocate (StepAgeObs,StepAgePred,relError)
-      endif
-
-      deallocate (releasedp,agereleasedp,He43_Ejec,ageTimeAHe)
-    enddo
-
-    deallocate (time43He,nb_heatingsteps,temperature43He,duration,theating)
-
-
-    
-    if (nb_inverted_parameters.eq.0.and.nb_observation_he43.gt.0) close (133)
-
-    ! ------------------------------------------------------------------------------------------------
-    ! Compute misfit for Thermo-luminescence (if provided)
-    ! ------------------------------------------------------------------------------------------------
-
-    if (nb_inverted_parameters.eq.0.and.nb_observation_tl.gt.0) then
-      open (134,file=run//'/output/CompareTL.csv',status='unknown')
-      write (134,'(A,6(",",a))') 'SAMPLE','LON','LAT','OBSERVED_SAMPLE_ELEVATION','HEIGHTPRED','NNOBS','NNPRED'
-    endif
-
-   
-    ! Loop over TL data
-    do iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl
-      read (7,*) sampleID_array(iobs),xlonobs,xlatobs, &
-                sample_dose_rate(iobs),d0(iobs),grain_radius(iobs),trap_depth(iobs), &
-                logs(iobs),b(iobs),logrho(iobs),tc_signal_nn(iobs),tc_signal_nn_uncertainty(iobs), &
-                observed_sample_elevation_tc(iobs),ieobs,wobs1,wobs2,wobs3,wobs4   ! By Xav
-      hei(iobs)=real(wobs1*zsurf(iconsurf(1,ieobs)) &
-                  +wobs2*zsurf(iconsurf(2,ieobs)) &
-                  +wobs3*zsurf(iconsurf(3,ieobs)) &
-                  +wobs4*zsurf(iconsurf(npe,ieobs)), kind=sp) * 1000.
-      if (observed_sample_elevation_tc(iobs).lt.0.0) then
-          hei(iobs)= real(hei(iobs)- (hei(iobs)+min(0.d0,observed_sample_elevation_tc(iobs))), kind=sp)
-      endif
-      lonobs(iobs)=real(xlonobs, kind=sp)
-      latobs(iobs)=real(xlatobs, kind=sp)
-    enddo
-
-    allocate (timeTSL(jrec,nb_observation),temperatureTSL(jrec,nb_observation),nnf_array(jrec,nb_observation))
-    call extract_ttpath (jrec,nb_observation,nz,400,timeTSL,temperatureTSL,iproc,nb_inverted_parameters)
-      
-    misfit4 = 0.
-    nmisfit4 = 0
-    ! Loop over TL data
-    do iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl
-      ! Calculate n/N or age
-          if (p%TL_Model.eq.0) then
-               call GOK_FAD_model (timeTSL(:,iobs), temperatureTSL(:,iobs), jrec, sample_dose_rate(iobs), d0(iobs), &
-                grain_radius(iobs),trap_depth(iobs),logs(iobs),b(iobs),logrho(iobs),b(iobs), nnf_array, nnf_array, nb_observation, iobs)
-          !!! To change b(iobs) to imax and nnf_array to age_array!!!!
-          endif
-          nnf = real(nnf_array(jrec,iobs), kind=sp)
-          error_pred = real(p%error_predictions, kind=sp)
-      ! Calculate misfit
-      call misfit_calculation (misfitflag,tc_signal_nn(iobs),nnf,tc_signal_nn_uncertainty(iobs),misfitres,error_pred,datafit)
-      misfit4=misfit4+misfitres
-      nmisfit4=nmisfit4+1
-      if (nb_inverted_parameters.eq.0.and.nb_observation_tl.gt.0) write (134,'(a,6(",",g15.9))') & 
-          trim(sampleID_array(iobs)),lonobs(iobs),latobs(iobs),observed_sample_elevation_tc(iobs),hei(iobs),tc_signal_nn(iobs),nnf
-    enddo
-
-        ! Write time evolution of n/N
-        line = ''
-        if (nb_inverted_parameters.eq.0.and.nb_observation_tl.gt.0) then
-          open (14,file=run//'/output/TLTime.csv',status='unknown')
-          write (line,'(A,1023(",",a))') 'TIME',(trim(sampleID_array(k)),&
-                    k=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl)
-          write (14,'(a)') line(:len(trim(line))-1) 
-          do i=1,jrec
-              write (line,'(g12.6,1023(",",g12.6))') timeTSL(i,1), (nnf_array(i,iobs),&
-                         iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl)
-              write (14,'(a)') line(:len(trim(line))-1)
-          enddo
-          close (14)
-        endif
-        
-            
-    deallocate (timeTSL,temperatureTSL,nnf_array)
-
-    if (nb_inverted_parameters.eq.0.and.nb_observation_tl.gt.0) close (134)
-
-
-    ! ------------------------------------------------------------------------------------------------
-    ! Compute misfit for OSL (if provided)
-    ! ------------------------------------------------------------------------------------------------
-
-    if (nb_inverted_parameters.eq.0.and.nb_observation_osl.gt.0) then
-      open (135,file=run//'/output/CompareOSL.csv',status='unknown')
-      write (135,'(A,6(",",a))') 'SAMPLE','LON','LAT','OBSERVED_SAMPLE_ELEVATION','HEIGHTPRED','OSLOBS','OSLPRED'
-    endif
-        
-        allocate (ageOSLf(nb_observation))
-        ageOSLf(:) = -9999
-    
-    ! Loop over OSL data
-    do iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl
-      read (7,*) sampleID_array(iobs),xlonobs,xlatobs, &
-                sample_dose_rate(iobs),d0(iobs),trap_depth(iobs), &
-                logs(iobs),logrho(iobs),eu(iobs),tc_signal_nn(iobs),tc_signal_nn_uncertainty(iobs),a_coef(iobs),imax(iobs), &
-                observed_sample_elevation_tc(iobs),ieobs,wobs1,wobs2,wobs3,wobs4
-      hei(iobs)=real(wobs1*zsurf(iconsurf(1,ieobs)) &
-                +wobs2*zsurf(iconsurf(2,ieobs)) &
-                +wobs3*zsurf(iconsurf(3,ieobs)) &
-                +wobs4*zsurf(iconsurf(npe,ieobs)), kind=sp) * 1000.
-      if (observed_sample_elevation_tc(iobs).lt.0.0) then
-          hei(iobs)= real(hei(iobs)- (hei(iobs)+min(0.d0,observed_sample_elevation_tc(iobs))), kind=sp)
-      endif
-      lonobs(iobs)=real(xlonobs, kind=sp)
-      latobs(iobs)=real(xlatobs, kind=sp)
-    enddo
-  
-    allocate (timeOSL(jrec,nb_observation),temperatureOSL(jrec,nb_observation),nnf_array(jrec,nb_observation),ageOSL_array(jrec,nb_observation))
-    call extract_ttpath (jrec,nb_observation,nz,400,timeOSL,temperatureOSL,iproc,nb_inverted_parameters)
-  
-    misfit5 = 0.
-    nmisfit5 = 0
-        ageOSL_array = 0.
-        counter = 0
-    ! Lopp over OSL data
-    do iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl
-          counter = counter +1
-      ! Compute n/N or ages
-          if (p%OSL_Model.eq.0) then
-
-            call SSE_BTS_FAD_model (timeOSL(:,iobs), temperatureOSL(:,iobs), jrec,ageOSL_array,&
-                                     sample_dose_rate(iobs), d0(iobs),trap_depth(iobs),logs(iobs),logrho(iobs),&
-                                     eu(iobs),nnf_array,imax(iobs), nb_observation, iobs)
-
-          elseif (p%OSL_Model.eq.1) then
-            call GOK_Gauss_FAD_model (timeOSL(:,iobs), temperatureOSL(:,iobs), jrec,ageOSL_array,&
-                                       sample_dose_rate(iobs), d0(iobs), logs(iobs),trap_depth(iobs), eu(iobs),&
-                                       logrho(iobs),a_coef(iobs),imax(iobs),nnf_array, nb_observation, iobs)
-
-      elseif (p%OSL_Model.eq.2) then ! GOK Fad model - eu is gok_b
-            call GOK_FAD_model (timeOSL(:,iobs), temperatureOSL(:,iobs), jrec, sample_dose_rate(iobs), d0(iobs),&
-                                a_coef(iobs), trap_depth(iobs),logs(iobs),  eu(iobs), logrho(iobs), imax(iobs),&
-                                nnf_array, ageOSL_array, nb_observation, iobs)
-      
-      elseif (p%OSL_Model.eq.3) then ! Gauss FAD model (to test)
-        call SSE_Gauss_FAD_model (timeOSL(:,iobs), temperatureOSL(:,iobs), jrec, ageOSL_array,&
-                                  sample_dose_rate(iobs), d0(iobs), logs(iobs),trap_depth(iobs), eu(iobs), logrho(iobs),&
-                                  imax(iobs),nnf_array,nb_observation, iobs)
-
-          endif
-          ageOSLf(counter) = real(ageOSL_array(jrec,iobs), kind=sp)
-          nnf = real(nnf_array(jrec,iobs), kind=sp)
-          error_pred = real(p%error_predictions, kind=sp)
-          
-          OSLmisfitTarget = p%OSL_misfit_Target
-          if (OSLmisfitTarget.eq.0) then ! calculate misfit on Age
-                    call misfit_calculation (misfitflag,tc_signal_nn(iobs),ageOSLf(counter),tc_signal_nn_uncertainty(iobs),misfitres,error_pred,datafit) ! Use Ages
-                else ! Calculate misfit on n/N values
-                    call misfit_calculation (misfitflag,tc_signal_nn(iobs),nnf,tc_signal_nn_uncertainty(iobs),misfitres,error_pred,datafit) ! use n/N value
-                    ageOSLf(counter) = nnf
-            endif
-            misfit5=misfit5+misfitres
-            nmisfit5=nmisfit5+1
-                
-      if (nb_inverted_parameters.eq.0.and.nb_observation_osl.gt.0) write (135,'(a,6(",",g15.9))') & 
-        trim(sampleID_array(iobs)),lonobs(iobs),latobs(iobs),observed_sample_elevation_tc(iobs),hei(iobs),tc_signal_nn(iobs),ageOSLf(counter)
-    enddo
-         
-        ! Write time evolution of n/N
-        line = ''
-        if (nb_inverted_parameters.eq.0.and.nb_observation_osl.gt.0) then
-          open (14,file=run//'/output/OSLTime.csv',status='unknown')
-          write (line,'(A,1023(",",a))') 'TIME',(trim(sampleID_array(k)),k=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+1,&
-                                            nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl)
-          write (14,'(a)') line(:len(trim(line))-1) 
-          do i=1,jrec
-            if (OSLmisfitTarget.eq.0) then ! calculate misfit on Age
-                  write (line,'(g12.6,1023(",",g12.6))') timeOSL(i,1), (ageOSL_array(i,iobs),&
-                                iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl)
-            else ! Calculate misfit on n/N values
-                  write (line,'(g12.6,1023(",",g12.6))') timeOSL(i,1), (nnf_array(i,iobs),&
-                                iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl)
-            endif       
-            write (14,'(a)') line(:len(trim(line))-1)
-          enddo
-          close (14)
-        endif
-        
-  
-    deallocate (timeOSL,temperatureOSL,nnf_array)
-  
-    if (nb_inverted_parameters.eq.0.and.nb_observation_osl.gt.0) close (135)
-        
-
-
-    ! ------------------------------------------------------------------------------------------------
-    ! Compute misfit for ESR (if provided)
-    ! ------------------------------------------------------------------------------------------------
-
-    if (nb_inverted_parameters.eq.0.and.nb_observation_esr.gt.0) then
-      open (136,file=run//'/output/CompareESR.csv',status='unknown')
-      write (136,'(A,6(",",a))') 'SAMPLE','LON','LAT','OBSERVED_SAMPLE_ELEVATION','HEIGHTPRED','ESROBS','ESRPRED'
-    endif
-        allocate (ageESRf(nb_observation))
-        ageESRf(:) = -9999
-
-    do iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+nb_observation_esr
-        read (7,*) sampleID_array(iobs),xlonobs,xlatobs, &
-                  sample_dose_rate(iobs),d0(iobs), &
-                  logs(iobs),trap_depth(iobs),sigmaet(iobs),tc_signal_nn(iobs),tc_signal_nn_uncertainty(iobs),GOK_a(iobs),GOK_b(iobs),imax(iobs), &
-                  observed_sample_elevation_tc(iobs),ieobs,wobs1,wobs2,wobs3,wobs4  
-        hei(iobs)=real(wobs1*zsurf(iconsurf(1,ieobs)) &
-                +wobs2*zsurf(iconsurf(2,ieobs)) &
-                +wobs3*zsurf(iconsurf(3,ieobs)) &
-                +wobs4*zsurf(iconsurf(npe,ieobs)), kind=sp) * 1000.
-        if (observed_sample_elevation_tc(iobs).lt.0.0) then
-          hei(iobs)= real(hei(iobs)- (hei(iobs)+min(0.d0,observed_sample_elevation_tc(iobs))), kind=sp)
-        endif
-        lonobs(iobs)=real(xlonobs, kind=sp)
-        latobs(iobs)=real(xlatobs, kind=sp)
-    enddo           
-          
-    allocate (timeESR(jrec,nb_observation),temperatureESR(jrec,nb_observation),nnf_array(jrec,nb_observation),ageESR_array(jrec,nb_observation))
-    call extract_ttpath (jrec,nb_observation,nz,400,timeESR,temperatureESR,iproc,nb_inverted_parameters)
-    
-    misfit6 = 0.
-    nmisfit6 = 0
-    ageESR_array = 0.
-    counter = 0
-    ! loop over data
-    do iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+nb_observation_esr
-      counter = counter +1
-
-      ! Calculate ESR n/N or age
-      if (p%ESR_Model.eq.0) then ! SSE_Gauss
-        call SSE_Gauss_model (timeESR(:,iobs), temperatureESR(:,iobs), jrec, sample_dose_rate(iobs), d0(iobs),&
-        logs(iobs),trap_depth(iobs),sigmaet(iobs),imax(iobs),nnf_array,ageESR_array, nb_observation, iobs)
-
-      elseif (p%ESR_Model.eq.1) then ! GOK-GOK
-        call GOK_model (timeESR(:,iobs), temperatureESR(:,iobs), jrec, sample_dose_rate(iobs), d0(iobs), GOK_a(iobs),&
-               trap_depth(iobs), logs(iobs), GOK_b(iobs), imax(iobs),nnf_array,ageESR_array, nb_observation, iobs)
-      endif
-      nnf = real(nnf_array(jrec,iobs), kind=sp)
-      ageESRf(counter) = real(ageESR_array(jrec,iobs), kind=sp)
-            
-      ESRmisfitTarget = p%ESR_misfit_Target
-      error_pred = real(p%error_predictions, kind=sp)
-
-      ! Calculate misfit for ESR
-      if (nb_observation_esr.gt.0) then
-        if (ESRmisfitTarget.eq.0) then ! calculate misfit on Age
-          call misfit_calculation (misfitflag,tc_signal_nn(iobs),ageESRf(counter),tc_signal_nn_uncertainty(iobs),misfitres,error_pred,datafit) ! Use Ages
-        else ! Calculate misfit on n/N values
-          call misfit_calculation (misfitflag,tc_signal_nn(iobs),nnf,tc_signal_nn_uncertainty(iobs),misfitres,error_pred,datafit) ! use n/N value
-          ageESRf(counter) = nnf
-        endif
-        misfit6=misfit6+misfitres+1e-3
-        nmisfit6=nmisfit6+1
-      endif
-
-      if (nb_inverted_parameters.eq.0.and.nb_observation_esr.gt.0) write (136,'(a,6(",",g15.9))') & 
-        trim(sampleID_array(iobs)),lonobs(iobs),latobs(iobs),observed_sample_elevation_tc(iobs),hei(iobs),tc_signal_nn(iobs),ageESRf(counter)
-
-    enddo
-
-        ! Write time evolution of n/N or age
-        line = ''
-        if (nb_inverted_parameters.eq.0.and.nb_observation_esr.gt.0) then
-
-            open (14,file=run//'/output/ESRTime.csv',status='unknown')
-            write (line,'(A,1023(",",a))') 'TIME',(trim(sampleID_array(k)),k=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+1,&
-                                                        nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+nb_observation_esr)
-            write (14,'(a)') line(:len(trim(line))-1)   
-      ! loop over data
-            do i=1,jrec
-                if (ESRmisfitTarget.eq.0) then ! calculate misfit on ages
-                    write (line,'(g12.6,1023(",",g12.6))') timeESR(i,1), (ageESR_array(i,iobs),&
-                            iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+nb_observation_esr)
-                else ! Calculate misfit on n/N values
-                    write (line,'(g12.6,1023(",",g12.6))') timeESR(i,1), (nnf_array(i,iobs),&
-                            iobs=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+nb_observation_esr)
-                endif       
-                write (14,'(a)') line(:len(trim(line))-1)
-            enddo
-
-            close (14)
-        endif
-        
-    
-    deallocate (timeESR,temperatureESR,nnf_array)
-          
-    ! ------------------------------------------------------------------------------------------------
-    ! End ESR misfit computation
-    ! ------------------------------------------------------------------------------------------------
-    
-    if (nb_inverted_parameters.eq.0.and.nb_observation_esr.gt.0) close (136)
-    deallocate (lonobs,latobs)
-
-    ! Calculate total misfit
-        misfit = real((misfit4*p%misfit_weight_TL+ misfit5*p%misfit_weight_OSL + misfit6*p%misfit_weight_ESR +&
-              misfitAHE*p%misfit_weight_AHE + MisfitZHE*p%misfit_weight_ZHE + misfitAFT*p%misfit_weight_AFT + &
-              misfitZFT*p%misfit_weight_ZFT + misfitBAR*p%misfit_weight_BAR + misfitMAR*p%misfit_weight_MAR + &
-              misfitHAR*p%misfit_weight_HAR + misfitKAR*p%misfit_weight_KAR) + misfitMFTL*p%misfit_weight_FTLD + &
-              misfitDMFTL* p%misfit_weight_FTLD + misfit1a * p%misfit_weight_FTLD + misfit2*p%misfit_weight_TH + &
-              (misfit3 + misfit3a)*p%misfit_weight_43HE , kind=sp)
-        
-    ! Sum number of data
-        nmisfit = nmisfit1 + nmisfit1a + nmisfit2 + nmisfit3 + nmisfit3a + nmisfit4 + nmisfit5 + nmisfit6
-          
-        ! Apply L2-norm
-        if (p%misfit_function.eq.3) then
-            misfit = sqrt(misfit/(nmisfit1 + nmisfit1a + nmisfit2 + nmisfit3 + nmisfit3a + nmisfit4 + nmisfit5 + nmisfit6))
-        endif
-     
-    ! If misfit chi-squared corrected of L1-norm corrected
-    if (p%misfit_function.eq.2.or.p%misfit_function.eq.5) then
-      ! check if the denominator is higher than the number of data
-      if (nmisfit1 + nmisfit1a + nmisfit2 + nmisfit3 + nmisfit3a + nmisfit4 + nmisfit5 + nmisfit6 - nb_inverted_parameters -1 .gt. 0) then
-        misfit = misfit/(nmisfit1 + nmisfit1a + nmisfit2 + nmisfit3 + nmisfit3a + nmisfit4 + nmisfit5 + nmisfit6 - nb_inverted_parameters - 1)
-      else
-        misfit = 9999.d0
-        if (iproc.eq.0) then
-          write (*,*) 'Warning - Pecube will not correct the misfit (misfit_corrected = 1) when the total number'
-          write (*,*) 'of data points is smaller than the number of parameters being inverted  + 1'
-          write (*,*) 'Currently it is:',nmisfit1 + nmisfit1a + nmisfit2 + nmisfit3 + nmisfit3a + nmisfit4 + nmisfit5 + nmisfit6
-          write (*,*) 'and the number of parameters is ',nb_inverted_parameters
-        endif
-      endif
-    endif
-        
-        ! Score model with data ? (experimental - can be removed)
-        rand_num = 0
-        call random_number(rand_num)
-            datascore = (1 - (datafit / (nmisfit1 + nmisfit1a + nmisfit2 + nmisfit3 + nmisfit3a + nmisfit4 + nmisfit5 + nmisfit6) +&
-                        rand_num/100))* (nmisfit1 + nmisfit1a + nmisfit2 + nmisfit3 + nmisfit3a + nmisfit4 + nmisfit5 + nmisfit6)
-        if (p%score_with_data.eq.1) then
-            datascore = misfit
-            misfit = (1 - (datafit / (nmisfit1 + nmisfit1a + nmisfit2 + nmisfit3 + nmisfit3a + nmisfit4 + nmisfit5 + nmisfit6) +&
-                        rand_num/100))* (nmisfit1 + nmisfit1a + nmisfit2 + nmisfit3 + nmisfit3a + nmisfit4 + nmisfit5 + nmisfit6)
-        endif
-        
-    ! Write misfits in file
-    if (nb_inverted_parameters.ne.0) then
-        
-      ! Open file according to the operating system
-          if (is_unix) then
-              open (71,file=run//'/NA/NA_int_res.csv',status='old',position='append',action='write')
-          else
-              open (71,file=run//'\NA\NA_int_res.csv',status='old',position='append',action='write')
-          endif
-      ! Write misfit values in file
-      ! write (71,'(g15.9,99(a1,g15.9))') misfit,(",",param(i),i=1,nb_inverted_parameters),",",datascore
-      write (71,'(g15.9,99(a1,g15.9))') misfit,(",",param(i),i=1,nb_inverted_parameters)
-      close (71)
-    endif
-
-
-    if (nb_inverted_parameters.eq.0.and.p%echo_input_file.gt.0.and.agecomput.eq.2) then
-        write (6,*) 'Misfit T.Lum.: ',misfit4
-        write (6,*) 'Misfit OSL: ',misfit5
-        write (6,*) 'Misfit ESR: ',misfit6
-        write (6,*) 'Misfit AHE: ',misfitAHE
-        write (6,*) 'Misfit AFT : ',misfitAFT
-        write (6,*) 'Misfit ZHE : ',misfitZHE
-        write (6,*) 'Misfit ZFT : ',misfitZFT
-        write (6,*) 'Misfit KAR : ',misfitKAR
-        write (6,*) 'Misfit BAR : ',misfitBAR
-        write (6,*) 'Misfit MAR : ',misfitMAR
-        write (6,*) 'Misfit HAR : ',misfitHAR
-            write (6,*) 'Misfit MFTL : ',misfitMFTL
-            write (6,*) 'Misfit DMFTL : ',misfitDMFTL
-        write (6,*) 'Misfit 4He/3He : ',misfit3
-        write (6,*) 'Total misfit : ',misfit
-    endif
-
-    ! write sumamry misfit by thermochronometer in file (forward mode)  
-    if (nb_inverted_parameters.eq.0.and.agecomput.eq.2) then
-          open (71,file=run//'/output/Misfit_forward.csv',status='unknown',position='append')
-          write (71,'(a,14(",",a))') 'Parameter','Total Misfit','THL','OSL','ESR','AHE','AFT','ZHE','ZFT','KAR','BAR','MAR','HAR',&
-                                        'MFTL','DMFTL'
-          ! First write number of observation
-          write (71,*) "N observation,",nmisfit,",",nmisfit4,",",nmisfit5,",",nmisfit6,",",nmisfitAHE,",",&
-           nmisfitAFT,",",nmisfitZHE,",",nmisfitZFT,",",nmisfitKAR,",", nmisfitBAR, ",", nmisfitMAR,",",nmisfitHAR,&
-           ",",nmisfitMFTL,",",nmisfitMFTL
-           ! Second is chi squared
-           write (71,*) "misfit,",misfit,",",misfit4,",",misfit5,",",misfit6,",",misfitAHE,",",misfitAFT,",",&
-           misfitZHE,",",misfitZFT,",",misfitKAR,",", misfitBAR, ",", misfitMAR,",",misfitHAR, ",",&
-           misfitMFTL,",",misfitDMFTL
-           ! Third is Log likelihood
-           write (71,*) "Log likelihood,",LL_total,",",LL_ThL,",",LL_OSL,",",LL_ESR,",",LL_AHE,",",LL_AFT,",",&
-                LL_ZHE,",",LL_ZFT,",",LL_KAR,",", LL_BAR, ",", LL_MAR,",",LL_HAR,",",LL_MFTL,",",LL_DMFTL
-           close (71)     
-    endif
-
-    ! If in batch mode 
-    if (p%inversion_mode.eq.2) then
-        ! ! write elevations
-        ! open (71,file=run//'/NA/ElevationPredicted.csv',status='old',position='append', action='write')
-        ! write (71,'(g15.9,99(a1,g15.9))') misfit,(",",hei(i),i=1,nhe+nmisfit6+nft+nheZ+nftZ+narK+narB+&
-        !                                               narM+narH)
-        ! close (71)
-
-        ! write Ages
-        ! if (p%age_ESR_flag.ne.0.) then
-        !   open (71,file=run//'/NA/AgeESR.csv',status='old',position='append', action='write')
-        !   write (71,'(g15.9,99(a1,g15.9))') misfit,(",",hei(i),i=1,nmisfit6)
-        !   write (71,'(g15.9,99(a1,g15.9))') misfit,(",",ageESRf(i),i=1,nmisfit6)
-        !   close (71)
-        ! endif
-        if (p%age_AHe_flag.ne.0.) then
-          open (71,file=run//'/NA/AgeApatiteHelium.csv',status='old',position='append', action='write')
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",hheoreg(i),i=1,nhe)
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",ahepreg(i),i=1,nhe)
-          close (71)
-        endif
-        if (p%age_AFT_flag.ne.0.) then
-          open (71,file=run//'/NA/AgeApatiteFT.csv',status='old',position='append', action='write')   
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",hftoreg(i),i=1,nft) 
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",aftpreg(i),i=1,nft)
-          close (71)
-        endif
-         if (p%age_ZHe_flag.ne.0.) then
-          open (71,file=run//'/NA/AgeZirconHelium.csv',status='old',position='append', action='write')
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",hheZoreg(i),i=1,nhez)
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",aheZpreg(i),i=1,nhez)
-          close (71)
-        endif
-        if (p%age_ZFT_flag.ne.0.) then
-          open (71,file=run//'/NA/AgeZirconFT.csv',status='old',position='append', action='write')
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",hftZoreg(i),i=1,nftz)
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",aftZpreg(i),i=1,nftz)
-          close (71)
-        endif
-        if (p%age_KAr_flag.ne.0.) then
-          open (71,file=run//'/NA/AgeKSparArgon.csv',status='old',position='append', action='write')
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",harKoreg(i),i=1,narK)
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",aarKpreg(i),i=1,narK)
-          close (71)
-        endif
-        if (p%age_BAr_flag.ne.0.) then
-          open (71,file=run//'/NA/AgeBiotiteArgon.csv',status='old',position='append', action='write')
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",harBoreg(i),i=1,narB)
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",aarBpreg(i),i=1,narB)
-          close (71)
-        endif
-        if (p%age_MAr_flag.ne.0.) then
-          open (71,file=run//'/NA/AgeMuscoviteArgon.csv',status='old',position='append', action='write')
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",harMoreg(i),i=1,narM)
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",aarMpreg(i),i=1,narM)
-          close (71)
-        endif
-        if (p%age_HAr_flag.ne.0.) then
-          open (71,file=run//'/NA/AgeHornblendeArgon.csv',status='old',position='append', action='write')
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",harHoreg(i),i=1,narH)
-          write (71,'(g15.9,99(a1,g15.9))') misfit,(",",aarHpreg(i),i=1,narH)
-          close (71)
-        endif                                 
-    endif
-
-    if (nb_inverted_parameters.ne.0.and.p%echo_input_file.gt.0) write (*,*) 'Misfit:',misfit,misfit1,misfit2,misfit3,&
-                misfit4,misfit5,misfit6,' - Params',param(1:nb_inverted_parameters)
-    !close (13)
-    
-   ! added by Jean to change misfit to slope rather than exact ages
-   ! (4/6/2008)
-
-    deallocate (rmr043_array)
-    deallocate (age43He)
-    deallocate (size43He_array)
-    deallocate (Uppm43_array)
-    deallocate (Thppm43_array)
-    deallocate (dage43He)
-    deallocate (dummy43)
-    deallocate (aheoreg,ahepreg,hheoreg)
-    deallocate (aftoreg,aftpreg,hftoreg)
-    deallocate (aheZoreg,aheZpreg,hheZoreg)
-    deallocate (aftZoreg,aftZpreg,hftZoreg)
-    deallocate (aarKoreg,aarKpreg,harKoreg)
-    deallocate (aarBoreg,aarBpreg,harBoreg)
-    deallocate (aarMoreg,aarMpreg,harMoreg)
-    deallocate (aarHoreg,aarHpreg,harHoreg)
-    deallocate (hei,agehe,ageheZ,ageft,ageftZ,agearB,agearK,agearM,agearH,observed_fissiontrack_dist,ageESRf,ageOSLf,predicted_mean_fissiontrack_length,predicted_std_fissiontrack_dist)
-    deallocate (hpreg,sampleID_array)
-    deallocate (age_ahe,age_zhe,age_aft,age_zft,age_kar,age_bar,age_mar,age_har,grainsize,AUppm,AThppm,kinFTL_AFT,kinFTL_AHe) !Maxime
-    deallocate (ZSize,ZUppm,ZThppm)
-	
-    deallocate (fissiontrack_dist,nNtl,nNosl,nNesr)
-    deallocate (ageESR,ageOSL,mean_fissiontrack_length,std_fissiontrack_dist)
-    deallocate (ASize,EdgeAge)
-    
-
+  ! Save relevant variables for post-processing calculations of ages and misfits
+  ! Total number of observations
+  ! nb_observation_thermochronometers: ages, nb_observation_tt_paths: Tt, nb_observation_he43: 43He, nb_observation_tl: TSL
+  nb_observation=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+nb_observation_esr
+  postprocessing_state%p=p
+  postprocessing_state%nb_observation=nb_observation
+  postprocessing_state%nb_observation_thermochronometers=nb_observation_thermochronometers
+  postprocessing_state%nb_observation_tt_paths=nb_observation_tt_paths
+  postprocessing_state%nb_observation_he43=nb_observation_he43
+  postprocessing_state%nb_observation_tl=nb_observation_tl
+  postprocessing_state%nb_observation_osl=nb_observation_osl
+  postprocessing_state%nb_observation_esr=nb_observation_esr
+  postprocessing_state%ageflag=ageflag
+  postprocessing_state%jrec=jrec
+  postprocessing_state%nz=nz
+  postprocessing_state%npe=npe
+  postprocessing_state%ftlflag=ftlflag
+  postprocessing_state%iconsurf=iconsurf
+  postprocessing_state%tprevious=tprevious
+  postprocessing_state%crust_thickness=crust_thickness
+  postprocessing_state%xlonmin=xlonmin
+  postprocessing_state%xlonmax=xlonmax
+  postprocessing_state%xlatmin=xlatmin
+  postprocessing_state%xlatmax=xlatmax
+  postprocessing_state%xmin=xmin
+  postprocessing_state%xmax=xmax
+  postprocessing_state%ymin=ymin
+  postprocessing_state%ymax=ymax
+  postprocessing_state%saveTt=saveTt
+  postprocessing_state%agecomput=agecomput
+  postprocessing_state%start_time=times(1)
+  postprocessing_state%D0_spec=D0_spec
+  postprocessing_state%Ea_spec=Ea_spec
+  postprocessing_state%D0z=D0z
+  postprocessing_state%Eaz=Eaz
+  postprocessing_state%RDmodel=RDmodel
+  postprocessing_state%RDmodelz=RDmodelz
+  postprocessing_state%Alpha_Ejec_Flag=Alpha_Ejec_Flag
+  postprocessing_state%durationHeating=p%duration
+  postprocessing_state%temp_heat=p%theating
+  call move_alloc(data_ADAM_array,postprocessing_state%data_ADAM_array)
+  postprocessing_state%ready=.true.
     333   continue
     deallocate (iconsurf,ielsurf,neighbour)
     deallocate (xsurf,ysurf,zsurf,zsurfp)
@@ -2677,15 +1546,16 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
     call cpu_time (times(9))
 
       close (10)
-    if (p%echo_input_file.gt.0) then
-      if (nb_inverted_parameters.eq.0) write (*,*) '---------------------------------------------------------------------------------'
+    if (.not.postprocessing_state%ready) then
+      if (p%echo_input_file.gt.0) then
+        if (nb_inverted_parameters.eq.0) write (*,*) '---------------------------------------------------------------------------------'
+      endif
+      if (iproc.eq.0.and.nb_inverted_parameters.eq.0) write (6,*) 'Total compute time : ',times(9)-times(1),' sec'
     endif
-
-    if (iproc.eq.0.and.nb_inverted_parameters.eq.0) write (6,*) 'Total compute time : ',times(9)-times(1),' sec'
 
     close (7)
 
-    if (p%echo_input_file.gt.0.and.nb_inverted_parameters.eq.0) then
+    if (.not.postprocessing_state%ready.and.p%echo_input_file.gt.0.and.nb_inverted_parameters.eq.0) then
       write (*,*) '---------------------------------------------------------------------------------'
       write (*,*) '-------------------------End of Pecube run---------------------------------------'
       write (*,*) '---------------------------------------------------------------------------------'
@@ -2695,4 +1565,5 @@ subroutine forward (nb_inverted_parameters,param,misfit,run, iproc)
 
   !return
 
-end subroutine forward
+end subroutine forward 
+

@@ -1,6 +1,12 @@
-      subroutine calculate_OSL (nrec,nsurf,nz,istep,nN,ageOSL,OSL_doser,&
+      ! Calculates OSL age and signal for surface-node thermal histories.
+      module surface_osl_calculation_module
+      implicit none
+      contains
+
+      ! Runs the selected OSL model using scratch or in-memory histories.
+      subroutine calculate_OSL_impl (nrec,nsurf,nz,istep,nN,ageOSL,OSL_doser,&
                     OSL_D0,OSL_Et,OSL_Eu,&
-                    OSL_logs,OSL_logrho,OSL_Lmax,OSL_a,OSL_Model)
+                    OSL_logs,OSL_logrho,OSL_Lmax,OSL_a,OSL_Model,history_time,history_temperature)
 !__________________________________________________________________________
 ! modified version of calculate_ages.f90 for OSL
 ! Calculate OSL n/N or ages signals (test version).
@@ -18,10 +24,19 @@
       double precision OSL_doser,OSL_D0,OSL_Et,OSL_Eu,OSL_logs,OSL_logrho,params(8),res
       double precision OSL_a,OSL_Lmax, OSL_b
       integer iproc,nb_inverted_parameters, OSL_Model
+      real*4, intent(in), optional :: history_time(:),history_temperature(:,:)
 
       external Luminescence
       double precision nnf_array(nrec,1), ageOSL_array(nrec,1)
       integer no, io
+
+      if (present(history_time).neqv.present(history_temperature)) error stop 'Incomplete OSL histories'
+      if (present(history_time)) then
+        if (nrec.lt.1) error stop 'Empty OSL histories'
+        if (size(history_time).ne.nrec) error stop 'Invalid OSL history times'
+        if (size(history_temperature,1).ne.nrec.or.size(history_temperature,2).lt.nsurf) &
+          error stop 'Invalid OSL history temperatures'
+      endif
 
       allocate (ztime(nrec),ztemp(nrec),depth(nrec),ztime_3(nrec),ztemp_3(nrec))
 
@@ -31,11 +46,12 @@
         do i=1,nsurf
         if (iproc.eq.0.and.nb_inverted_parameters.eq.0) call screen_counter (i,nsurf,0)
         ij=(i-1)*nz+1
-            do irec=1,nrec
-            read (100+istep,rec=irec) ztime(irec),(zjunk,k=1,i-1),ztemp(irec), &
-                                    (zjunk,k=i+1,nsurf), &
-                                    (zjunk,k=1,i-1),depth(irec)
-            enddo
+        if (present(history_time)) then
+            ztime=history_time
+            ztemp=history_temperature(:,i)
+        else
+            call read_thermal_history(nrec,nsurf,istep,i,ztime,ztemp,depth)
+        endif
         timenow=ztime(nrec)
         ztime=ztime-timenow
 
@@ -79,4 +95,17 @@
       deallocate (ztime,ztime_3,ztemp,ztemp_3,depth)
 
       return
-      end
+      end subroutine calculate_OSL_impl
+      end module surface_osl_calculation_module
+
+      ! Preserves the legacy scratch-history OSL interface.
+      subroutine calculate_OSL (nrec,nsurf,nz,istep,nN,ageOSL,OSL_doser,&
+                    OSL_D0,OSL_Et,OSL_Eu,OSL_logs,OSL_logrho,OSL_Lmax,OSL_a,OSL_Model)
+      use surface_osl_calculation_module, only: calculate_OSL_impl
+      implicit none
+      integer :: nrec,nsurf,nz,istep,OSL_Model
+      real*4 :: nN(nsurf),ageOSL(nsurf)
+      double precision :: OSL_doser,OSL_D0,OSL_Et,OSL_Eu,OSL_logs,OSL_logrho,OSL_Lmax,OSL_a
+      call calculate_OSL_impl(nrec,nsurf,nz,istep,nN,ageOSL,OSL_doser,OSL_D0,OSL_Et,OSL_Eu, &
+                              OSL_logs,OSL_logrho,OSL_Lmax,OSL_a,OSL_Model)
+      end subroutine calculate_OSL

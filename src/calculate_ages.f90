@@ -1,9 +1,15 @@
-subroutine calculate_ages (nrec,nsurf,nz,istep,age_ahe,age_zhe,age_aft,age_zft,age_kar,age_bar,age_mar,age_har, &
+! Provides thermochronometer-age calculations from scratch or memory histories.
+module age_calculation_module
+  implicit none
+contains
+
+! Predicts thermochronometer ages and optional paths for the supplied nodes.
+subroutine calculate_ages_impl (nrec,nsurf,nz,istep,age_ahe,age_zhe,age_aft,age_zft,age_kar,age_bar,age_mar,age_har, &
                 fissiontrack_dist,mean_fissiontrack_length,std_fissiontrack_dist,tprevious,ftlflag,ageflag,iproc,nb_inverted_parameters,saveTt,grainsize,&
                                  ASize,Uppm,Thppm,kinFTL_AFT,kinFTL_AHe,Init_FTL_Model,Init_FTL_value,kinFTLID,rhoST,&
                                  D0_spec,Ea_spec,RDmodel,Alpha_Ejec_Flag,data_ADAM_array,D0z,Eaz,RDmodelz,&
                                  ZUppm,ZThppm,ZSize,sampleID,EdgeAge,duration,temp_heat,He43_flag,D0k,Eak,&
-                                 D0b,Eab,D0m,Eam,D0h,Eah)
+                                 D0b,Eab,D0m,Eam,D0h,Eah,history_time,history_temperature)
  !__________________________________________________________________________
  !This file has been changed to use ketcham program. 
  !original version is found in calculate_ages_old.f90 in this same folder
@@ -18,7 +24,7 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age_ahe,age_zhe,age_aft,age_zft,a
   real*4 age_bar(nsurf),age_mar(nsurf),age_har(nsurf)
   real*4 EdgeAge(nsurf)
   real*4,dimension(:),allocatable::depth,ztime,ztemp,ztime_3,ztemp_3    
-  real*4 zjunk,timenow,ftld(17),ftldmean,ftldsd,grainsize(nsurf)
+  real*4 timenow,ftld(17),ftldmean,ftldsd,grainsize(nsurf)
   real*4 Uppm(nsurf),Thppm(nsurf),ASize(nsurf)
   real*4 ZUppm(nsurf),ZThppm(nsurf), ZSize(nsurf)
   character *50 sampleID(nsurf)
@@ -47,6 +53,15 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age_ahe,age_zhe,age_aft,age_zft,a
   ! kinetic model parameters
   double precision,dimension(3,1000000)::data_ADAM_array
   real,dimension(:),allocatable::rho_red
+  real*4, intent(in), optional :: history_time(:),history_temperature(:,:)
+
+  if (present(history_time).neqv.present(history_temperature)) error stop 'Incomplete age calculation histories'
+  if (present(history_time)) then
+    if (nrec.lt.1) error stop 'Empty age calculation histories'
+    if (size(history_time).ne.nrec) error stop 'Invalid age calculation history times'
+    if (size(history_temperature,1).ne.nrec.or.size(history_temperature,2).lt.nsurf) &
+      error stop 'Invalid age calculation history temperatures'
+  endif
       
       
   do i = 1, 9999
@@ -81,11 +96,12 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age_ahe,age_zhe,age_aft,age_zft,a
 
     ij=(i-1)*nz+1
     ! Read thermal history
-    do irec=1,nrec
-      read (100+istep,rec=irec) ztime(irec),(zjunk,k=1,i-1),ztemp(irec), &
-                                    (zjunk,k=i+1,nsurf), &
-                                    (zjunk,k=1,i-1),depth(irec)
-    enddo
+    if (present(history_time)) then
+      ztime=history_time
+      ztemp=history_temperature(:,i)
+    else
+      call read_thermal_history (nrec,nsurf,istep,i,ztime,ztemp,depth)
+    endif
 
     timenow=ztime(nrec) ! timenow is minimum time (or time of output)
     ztime=ztime-timenow
@@ -304,4 +320,33 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age_ahe,age_zhe,age_aft,age_zft,a
   if (saveTt) deallocate (mem)
 
   return
-end
+end subroutine calculate_ages_impl
+end module age_calculation_module
+
+! Preserves the legacy scratch-history interface to the shared age calculation.
+subroutine calculate_ages (nrec,nsurf,nz,istep,age_ahe,age_zhe,age_aft,age_zft,age_kar,age_bar,age_mar,age_har, &
+                fissiontrack_dist,mean_fissiontrack_length,std_fissiontrack_dist,tprevious,ftlflag,ageflag,iproc,nb_inverted_parameters,saveTt,grainsize,&
+                                 ASize,Uppm,Thppm,kinFTL_AFT,kinFTL_AHe,Init_FTL_Model,Init_FTL_value,kinFTLID,rhoST,&
+                                 D0_spec,Ea_spec,RDmodel,Alpha_Ejec_Flag,data_ADAM_array,D0z,Eaz,RDmodelz,&
+                                 ZUppm,ZThppm,ZSize,sampleID,EdgeAge,duration,temp_heat,He43_flag,D0k,Eak,&
+                                 D0b,Eab,D0m,Eam,D0h,Eah)
+  use age_calculation_module, only: calculate_ages_impl
+  implicit none
+  integer :: nrec,nsurf,nz,istep,ftlflag,ageflag(9),iproc,nb_inverted_parameters
+  integer :: Init_FTL_Model,kinFTLID,RDmodel,Alpha_Ejec_Flag,RDmodelz,He43_flag
+  logical :: saveTt
+  real*4 :: age_ahe(nsurf),age_zhe(nsurf),age_aft(nsurf),age_zft(nsurf),age_kar(nsurf)
+  real*4 :: age_bar(nsurf),age_mar(nsurf),age_har(nsurf),grainsize(nsurf),ASize(nsurf),Uppm(nsurf),Thppm(nsurf)
+  real*4 :: ZUppm(nsurf),ZThppm(nsurf),ZSize(nsurf),EdgeAge(nsurf)
+  double precision :: fissiontrack_dist(20,nsurf),mean_fissiontrack_length(nsurf),std_fissiontrack_dist(nsurf)
+  double precision :: tprevious,kinFTL_AFT(nsurf),kinFTL_AHe(nsurf),Init_FTL_value,rhoST
+  double precision :: D0_spec,Ea_spec,D0z,Eaz,D0k,Eak,D0b,Eab,D0m,Eam,D0h,Eah
+  double precision :: data_ADAM_array(3,1000000),duration(20),temp_heat(20)
+  character*50 :: sampleID(nsurf)
+
+  call calculate_ages_impl(nrec,nsurf,nz,istep,age_ahe,age_zhe,age_aft,age_zft,age_kar,age_bar,age_mar,age_har, &
+       fissiontrack_dist,mean_fissiontrack_length,std_fissiontrack_dist,tprevious,ftlflag,ageflag,iproc,nb_inverted_parameters,saveTt,grainsize, &
+       ASize,Uppm,Thppm,kinFTL_AFT,kinFTL_AHe,Init_FTL_Model,Init_FTL_value,kinFTLID,rhoST, &
+       D0_spec,Ea_spec,RDmodel,Alpha_Ejec_Flag,data_ADAM_array,D0z,Eaz,RDmodelz, &
+       ZUppm,ZThppm,ZSize,sampleID,EdgeAge,duration,temp_heat,He43_flag,D0k,Eak,D0b,Eab,D0m,Eam,D0h,Eah)
+end subroutine calculate_ages

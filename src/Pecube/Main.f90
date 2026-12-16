@@ -4,8 +4,12 @@
 program Main
 
  use Pecube
+ use thermal_history_module, only: thermal_history_data,forward,age_calculation,calculate_model_misfit
+ use postprocessing_state_module, only: postprocessing_state_data
  type (version) :: vers
  type (parameters) :: p, p0
+ type (thermal_history_data) :: thermal_histories
+ type (postprocessing_state_data) :: postprocessing_state
  integer :: nb_inverted_parameters, ninter, ierr
  real*4, dimension(1024) :: par
  real*4, dimension(2,1024) :: range
@@ -242,7 +246,13 @@ program Main
   endif
 
   if (nb_inverted_parameters.eq.0) then
-    call forward (nb_inverted_parameters, par, misfit, run, 0)
+    ! Call Pecube - return therma histories
+    misfit=9999.
+    call forward (nb_inverted_parameters, par, run, 0, thermal_histories, postprocessing_state)
+    if (postprocessing_state%ready) then
+      call age_calculation(nb_inverted_parameters,run,0,thermal_histories,postprocessing_state)
+      call calculate_model_misfit(nb_inverted_parameters,par,misfit,run,0,thermal_histories,postprocessing_state)
+    endif
   else
     call NA (nb_inverted_parameters, range, run)
   endif

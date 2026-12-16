@@ -1,6 +1,12 @@
-      subroutine calculate_ESR (nrec,nsurf,nz,istep,nN,ageESR,&
+      ! Calculates ESR age and signal for surface-node thermal histories.
+      module surface_esr_calculation_module
+      implicit none
+      contains
+
+      ! Runs the ESR model using scratch records or an in-memory history.
+      subroutine calculate_ESR_impl (nrec,nsurf,nz,istep,nN,ageESR,&
                 ESR_doser,ESR_D0,ESR_s,ESR_Et,ESR_sigmaEt,ESR_Lmax,&
-                ESR_a, ESR_b, ESR_Model)
+                ESR_a, ESR_b, ESR_Model,history_time,history_temperature)
 !__________________________________________________________________________
 ! modified version of calculate_ages.f90 for ESR.
 ! Calculate OSL n/N or ages signals (test version).
@@ -19,10 +25,19 @@
       double precision ESR_a, ESR_b, ESR_logrho, ESR_Lmax
       integer aftmodel
       integer iproc,nb_inverted_parameters
+      real*4, intent(in), optional :: history_time(:),history_temperature(:,:)
 
       external Luminescence
       double precision nnf_array(nrec,1), ageESR_array(nrec,1)
       integer no, io, ESR_Model, ESRage, Agemax
+
+      if (present(history_time).neqv.present(history_temperature)) error stop 'Incomplete ESR histories'
+      if (present(history_time)) then
+        if (nrec.lt.1) error stop 'Empty ESR histories'
+        if (size(history_time).ne.nrec) error stop 'Invalid ESR history times'
+        if (size(history_temperature,1).ne.nrec.or.size(history_temperature,2).lt.nsurf) &
+          error stop 'Invalid ESR history temperatures'
+      endif
 
       allocate (ztime(nrec),ztemp(nrec),depth(nrec),ztime_3(nrec),ztemp_3(nrec))
 
@@ -32,11 +47,12 @@
         do i=1,nsurf
         if (iproc.eq.0.and.nb_inverted_parameters.eq.0) call screen_counter (i,nsurf,0)
         ij=(i-1)*nz+1
-            do irec=1,nrec
-            read (100+istep,rec=irec) ztime(irec),(zjunk,k=1,i-1),ztemp(irec), &
-                                    (zjunk,k=i+1,nsurf), &
-                                    (zjunk,k=1,i-1),depth(irec)
-            enddo
+        if (present(history_time)) then
+            ztime=history_time
+            ztemp=history_temperature(:,i)
+        else
+            call read_thermal_history(nrec,nsurf,istep,i,ztime,ztemp,depth)
+        endif
         timenow=ztime(nrec)
         ztime=ztime-timenow
 
@@ -69,4 +85,17 @@
       deallocate (ztime,ztime_3,ztemp,ztemp_3,depth)
 
       return
-      end
+      end subroutine calculate_ESR_impl
+      end module surface_esr_calculation_module
+
+      ! Preserves the legacy scratch-history ESR interface.
+      subroutine calculate_ESR (nrec,nsurf,nz,istep,nN,ageESR,&
+                ESR_doser,ESR_D0,ESR_s,ESR_Et,ESR_sigmaEt,ESR_Lmax,ESR_a,ESR_b,ESR_Model)
+      use surface_esr_calculation_module, only: calculate_ESR_impl
+      implicit none
+      integer :: nrec,nsurf,nz,istep,ESR_Model
+      real*4 :: nN(nsurf),ageESR(nsurf)
+      double precision :: ESR_doser,ESR_D0,ESR_s,ESR_Et,ESR_sigmaEt,ESR_Lmax,ESR_a,ESR_b
+      call calculate_ESR_impl(nrec,nsurf,nz,istep,nN,ageESR,ESR_doser,ESR_D0,ESR_s,ESR_Et,ESR_sigmaEt, &
+                              ESR_Lmax,ESR_a,ESR_b,ESR_Model)
+      end subroutine calculate_ESR

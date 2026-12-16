@@ -27,6 +27,21 @@ CCMPI = mpicc
 
 OBJECTS = \
 module_Pecube.o \
+module_Pecube/postprocessing_state.o \
+module_Pecube/thermal_history.o \
+Pecube/predict_surface_ages.o \
+Pecube/predict_sample_ages.o \
+Pecube/predict_he43_ages.o \
+Pecube/predict_osl_ages.o \
+Pecube/predict_esr_ages.o \
+Pecube/predict_tl_signal.o \
+Pecube/calculate_sample_misfit.o \
+Pecube/calculate_age_elevation_misfit.o \
+Pecube/calculate_thermal_history_misfit.o \
+Pecube/calculate_he43_misfit.o \
+Pecube/calculate_tl_misfit.o \
+Pecube/calculate_osl_misfit.o \
+Pecube/calculate_esr_misfit.o \
 Pecube_utils.o \
 Trapped_charge.o \
 Mad_He.o \
@@ -35,6 +50,7 @@ Mad_Trax_Zircon.o \
 Pecube.o \
 calculate_fault_parameters.o \
 calculate_ages.o \
+read_thermal_history.o \
 create_pecube_in.o \
 find_distance.o \
 find_dt.o \
@@ -94,6 +110,21 @@ tridag.o
 
 OBJECTS_MPI = \
 module_Pecube.o \
+module_Pecube/postprocessing_state.o \
+module_Pecube/thermal_history.o \
+Pecube/predict_surface_ages.o \
+Pecube/predict_sample_ages.o \
+Pecube/predict_he43_ages.o \
+Pecube/predict_osl_ages.o \
+Pecube/predict_esr_ages.o \
+Pecube/predict_tl_signal.o \
+Pecube/calculate_sample_misfit.o \
+Pecube/calculate_age_elevation_misfit.o \
+Pecube/calculate_thermal_history_misfit.o \
+Pecube/calculate_he43_misfit.o \
+Pecube/calculate_tl_misfit.o \
+Pecube/calculate_osl_misfit.o \
+Pecube/calculate_esr_misfit.o \
 Pecube_utils.o \
 Trapped_charge.o \
 Mad_He.o \
@@ -102,6 +133,7 @@ Mad_Trax_Zircon.o \
 Pecube.o \
 calculate_fault_parameters.o \
 calculate_ages.o \
+read_thermal_history.o \
 create_pecube_in.o \
 find_distance.o \
 find_dt.o \
@@ -190,6 +222,53 @@ Pecube324.o
 
 Pecube:	$(OBJECTS)
 	$(LINK) -O $(OBJECTS) -o ../bin/Pecube
+
+module_Pecube/postprocessing_state.o: module_Pecube/postprocessing_state.f90 module_Pecube.o
+	$(FF90) $(FLAGS) $< -o $@
+
+module_Pecube/thermal_history.o: module_Pecube/thermal_history.f90 module_Pecube/postprocessing_state.o
+	$(FF90) $(FLAGS) $< -o $@
+
+calculate_Ttpath.o: module_Pecube/thermal_history.o
+
+Pecube/predict_surface_ages.o: Pecube/predict_surface_ages.f90 module_Pecube.o module_Pecube/thermal_history.o calculate_ages.o calculate_TL.o calculate_OSL.o calculate_ESR.o
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/predict_sample_ages.o: Pecube/predict_sample_ages.f90 module_Pecube.o module_Pecube/thermal_history.o calculate_ages.o
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/predict_he43_ages.o: Pecube/predict_he43_ages.f90 module_Pecube.o
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/predict_osl_ages.o: Pecube/predict_osl_ages.f90
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/predict_esr_ages.o: Pecube/predict_esr_ages.f90
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/predict_tl_signal.o: Pecube/predict_tl_signal.f90
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/calculate_sample_misfit.o: Pecube/calculate_sample_misfit.f90 module_Pecube.o
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/calculate_age_elevation_misfit.o: Pecube/calculate_age_elevation_misfit.f90
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/calculate_thermal_history_misfit.o: Pecube/calculate_thermal_history_misfit.f90
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/calculate_he43_misfit.o: Pecube/calculate_he43_misfit.f90
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/calculate_tl_misfit.o: Pecube/calculate_tl_misfit.f90
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/calculate_osl_misfit.o: Pecube/calculate_osl_misfit.f90
+	$(FF90) $(FLAGS) $< -o $@
+
+Pecube/calculate_esr_misfit.o: Pecube/calculate_esr_misfit.f90
+	$(FF90) $(FLAGS) $< -o $@
 
 MPI: $(OBJECTS_MPI)
 	mpif77 -c -O naMPI.f 

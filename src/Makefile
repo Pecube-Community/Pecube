@@ -131,12 +131,20 @@ Pecube_OBJS = \
     Pecube/writemodels.o \
     Pecube/read_ifile.o \
     Pecube/forward.o \
-    Pecube/regression.o \
-    Pecube/misfit_calculation.o \
+	Pecube/misfit_calculation.o \
     Pecube/LL_calculation.o \
     Pecube/misfit_calculation_DP.o \
-    Pecube/LL_calculation_DP.o
+    Pecube/LL_calculation_DP.o \
+	Pecube/regression.o 
 
+Age_OBJS = \
+    Age_calculation/predict_surface_ages.o \
+    Age_calculation/predict_sample_ages.o \
+    Age_calculation/predict_he43_ages.o \
+    Age_calculation/predict_osl_ages.o \
+    Age_calculation/predict_esr_ages.o \
+    Age_calculation/predict_tl_signal.o 
+	
 Pecube_utils_OBJS = \
     Pecube_utils/GetOperatingSystem.o \
     Pecube_utils/CheckFileExistence.o \
@@ -173,7 +181,9 @@ find_triangle_OBJS = \
 
 module_Pecube_OBJS = \
     module_Pecube/Pecube.o \
-    module_Pecube/DEM.o
+    module_Pecube/DEM.o \
+    module_Pecube/postprocessing_state.o \
+    module_Pecube/thermal_history.o
 
 read_data_files_OBJS = \
     read_data_files/read_data_module.o \
@@ -191,6 +201,15 @@ read_data_files_OBJS = \
     read_data_files/find_string.o \
     read_data_files/ucase.o
 
+Misfit_OBJS = \
+	misfit/calculate_sample_misfit.o \
+    misfit/calculate_age_elevation_misfit.o \
+    misfit/calculate_thermal_history_misfit.o \
+    misfit/calculate_he43_misfit.o \
+    misfit/calculate_tl_misfit.o \
+    misfit/calculate_osl_misfit.o \
+    misfit/calculate_esr_misfit.o 
+
 read_input_file_OBJS = \
     read_input_file/read_input_file.o \
     read_input_file/rescale_parameter.o
@@ -207,12 +226,15 @@ OBJECTS = \
     $(module_Pecube_OBJS) \
     $(Pecube_utils_OBJS) \
     $(Trapped_charge_OBJS) \
+	$(Misfit_OBJS) \
+	$(Age_OBJS) \
     Mad_He.o \
     Mad_Trax.o \
     Mad_Trax_Zircon.o \
     $(Pecube_OBJS) \
     calculate_fault_parameters.o \
     calculate_ages.o \
+    read_thermal_history.o \
     create_pecube_in.o \
     find_distance.o \
     find_dt.o \
@@ -241,6 +263,7 @@ OBJECTS = \
     KETCH.o \
     calculate_Ttpath.o \
     extract_Ttpath.o \
+	postprocess.o \
     $(Diffusion1D_OBJS) \
     element_surface.o \
     $(read_input_file_OBJS) \
@@ -329,6 +352,14 @@ else
 all: Pecube Test Vtk Age_specific
     $(info Note: $(MPIF77) not found — skipping MPI build. Run 'make MPI' explicitly when MPI is available.)
 endif
+
+module_Pecube/postprocessing_state.o: module_Pecube/Pecube.o
+module_Pecube/thermal_history.o: module_Pecube/postprocessing_state.o
+Pecube/Main.o Pecube/forward.o naScalar.o calculate_Ttpath.o postprocess.o: module_Pecube/thermal_history.o
+Age_calculation/predict_surface_ages.o Age_calculation/predict_sample_ages.o Age_calculation/predict_he43_ages.o misfit/calculate_sample_misfit.o: module_Pecube/Pecube.o
+Age_calculation/predict_sample_ages.o: module_Pecube/thermal_history.o calculate_ages.o
+Age_calculation/predict_surface_ages.o: module_Pecube/thermal_history.o calculate_ages.o calculate_TL.o calculate_OSL.o calculate_ESR.o
+Pecube/forward.o: Age_calculation/predict_surface_ages.o Age_calculation/predict_sample_ages.o Age_calculation/predict_he43_ages.o Age_calculation/predict_osl_ages.o Age_calculation/predict_esr_ages.o Age_calculation/predict_tl_signal.o misfit/calculate_sample_misfit.o misfit/calculate_age_elevation_misfit.o misfit/calculate_thermal_history_misfit.o misfit/calculate_he43_misfit.o misfit/calculate_tl_misfit.o misfit/calculate_osl_misfit.o misfit/calculate_esr_misfit.o
 
 Pecube: $(OBJECTS) $(EXTRA_OBJS)
 	$(LINK) $(FFLAGS) -o ../bin/Pecube $(OBJECTS) $(EXTRA_OBJS) $(LDFLAGS)

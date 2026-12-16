@@ -24,6 +24,9 @@ c
 c*************************************************************************
 c
 	Subroutine NA (ndin,rangein,run)
+        use thermal_history_module, only: thermal_history_data,forward,
+     &       age_calculation,calculate_model_misfit
+        use postprocessing_state_module, only: postprocessing_state_data
 c
 c						MPI definitions
 cifdef MPI
@@ -83,6 +86,8 @@ c	real		acells(nit_max)
 c added by Jean for compatibility for Pecube
 
         character*5 run
+        type (thermal_history_data) thermal_histories
+        type (postprocessing_state_data) postprocessing_state
 
         integer         nproc, iproc, ierr
 
@@ -277,7 +282,15 @@ c			 if(summary.and.lroot)write(*,*)'na_model1 : ', na_model
      &             (na_models(ii),nd,range,scales,na_model)
 
 	      misfitval = 9999.0
-	      call forward(nd, na_model, misfitval, run, iproc)
+	      call forward(nd, na_model, run, iproc,
+     &                     thermal_histories,postprocessing_state)
+              if (postprocessing_state%ready) then
+                call age_calculation(nd,run,iproc,thermal_histories,
+     &                               postprocessing_state)
+                call calculate_model_misfit(nd,na_model,misfitval,run,
+     &                                     iproc,thermal_histories,
+     &                                     postprocessing_state)
+              endif
 c In the new version of pecube, an inverted parameter value can change according to another.
 c For instance, the user might want to limit the relief amplitude value below the value from 
 c the previous time step, inverted as well. Changing the value of the inverted parameter chosen
