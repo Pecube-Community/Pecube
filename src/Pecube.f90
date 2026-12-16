@@ -2249,9 +2249,7 @@ subroutine forward (nd,param,misfit,run, iproc)
       lonobs(iobs)=real(xlonobs, kind=sp)
       latobs(iobs)=real(xlatobs, kind=sp)
     enddo
-	write(*,*) "Before ttpath"
     call calculate_ttpath (jrec,nobs,nz,400,nhist,thist,temphistp,iproc,nd)
-	write(*,*) "after ttpath"
     nmisfit2 = 0
     misfit2 = 0.
     do iobs=nobs1+1,nobs1+nobs2
