@@ -6,7 +6,7 @@ program Main
  use Pecube
  type (version) :: vers
  type (parameters) :: p, p0
- integer :: nd, ninter, ierr
+ integer :: nb_inverted_parameters, ninter, ierr
  real*4, dimension(1024) :: par
  real*4, dimension(2,1024) :: range
  real*4 :: misfit, val1, val2, dval
@@ -73,11 +73,11 @@ program Main
     call system ('mkdir "'//run//'/NA"')
     call system ('mkdir "'//run//'/LOG"')
  endif
- nd = 0
+ nb_inverted_parameters = 0
  par = 0.
 
- call read_input_file (run//'/input/Pecube.in', 0, p0, nd, range, par)
- if (p0%echo_input_file.gt.0.and.nd.eq.0) then
+ call read_input_file (run//'/input/Pecube.in', 0, p0, nb_inverted_parameters, range, par)
+ if (p0%echo_input_file.gt.0.and.nb_inverted_parameters.eq.0) then
   write (*,*) '---------------------------------------------------------------------------------'
   write (*,*) '-------------------------------Pecube--------------------------------------------'
   write (*,*) '---------------------------------------------------------------------------------'
@@ -87,18 +87,18 @@ program Main
   write (*,*) '---------------------------------------------------------------------------------'
  endif
 
- nd = 0
+ nb_inverted_parameters = 0
  par = 0.
  range = 0.
  if (p0%echo_input_file.eq.4) write (*,*) 'Complete list of model parameters'
- call read_input_file (run//'/input/Pecube.in', p0%echo_input_file, p, nd, range, par)
+ call read_input_file (run//'/input/Pecube.in', p0%echo_input_file, p, nb_inverted_parameters, range, par)
  if (p0%echo_input_file.eq.4) stop
 
- if (p0%echo_input_file.gt.0.and.nd.eq.0) then
+ if (p0%echo_input_file.gt.0.and.nb_inverted_parameters.eq.0) then
   write (*,*) '---------------------------------------------------------------------------------'
  endif
 
- if (nd.ne.0) then
+ if (nb_inverted_parameters.ne.0) then
     do k=1,1024
        ! Parameters and Age label
      write (cparam(k),'(a5,i4)') 'Param',k
@@ -115,8 +115,8 @@ program Main
        endif
     enddo
     open (71,file=run//'/NA/NA_int_res.csv',status='unknown')
-    ! write (71,'(1025a)') 'Misfit',(','//cparam(k),k=1,nd),',','datascore'
-    write (71,'(1025a)') 'Misfit',(','//cparam(k),k=1,nd)
+    ! write (71,'(1025a)') 'Misfit',(','//cparam(k),k=1,nb_inverted_parameters),',','datascore'
+    write (71,'(1025a)') 'Misfit',(','//cparam(k),k=1,nb_inverted_parameters)
     close (71)
     open  (71,file=run//'/NA/na.in',status='unknown')
     if (p%inversion_mode.eq.2) then ! batch mode
@@ -188,49 +188,49 @@ program Main
      if (p%age_AHe_flag.ne.0.) then
       open (71,file=run//'/NA/AgeApatiteHelium.csv',status='new',action='write',position='rewind')
       
-        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nd)
+        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nb_inverted_parameters)
       ! write (71,'("Predicted Apatite Helium Ages")')
       close (71)
      endif
      if (p%age_AFT_flag.ne.0.) then
       open (71,file=run//'/NA/AgeApatiteFT.csv',status='new',action='write',position='rewind')
-        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nd)
+        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nb_inverted_parameters)
       ! write (71,'("Predicted Apatite FT Ages")')
       close (71)
      endif
      if (p%age_ZHe_flag.ne.0.) then
       open (71,file=run//'/NA/AgeZirconHelium.csv',status='new',action='write',position='rewind')
-        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nd)
+        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nb_inverted_parameters)
       ! write (71,'("Predicted Zircon Helium Ages")')
       close (71)
      endif
      if (p%age_ZFT_flag.ne.0.) then
       open (71,file=run//'/NA/AgeZirconFT.csv',status='new',action='write',position='rewind')
-        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nd)
+        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nb_inverted_parameters)
       ! write (71,'("Predicted Zircon FT Ages")')
       close (71)
      endif
      if (p%age_KAr_flag.ne.0.) then
       open (71,file=run//'/NA/AgeKSparArgon.csv',status='new',action='write',position='rewind')
-        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nd)
+        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nb_inverted_parameters)
       ! write (71,'("Predicted K-spar Argon Ages")')
       close (71)
      endif
      if (p%age_BAr_flag.ne.0.) then
       open (71,file=run//'/NA/AgeBiotiteArgon.csv',status='new',action='write',position='rewind')
-        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nd)
+        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nb_inverted_parameters)
       ! write (71,'("Predicted Biotite Argon Ages")')
       close (71)
      endif
      if (p%age_MAr_flag.ne.0.) then
       open (71,file=run//'/NA/AgeMuscoviteArgon.csv',status='new',action='write',position='rewind')
-        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nd)
+        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nb_inverted_parameters)
       ! write (71,'("Predicted Muscovite Argon Ages")')
       close (71)
      endif
      if (p%age_HAr_flag.ne.0.) then
       open (71,file=run//'/NA/AgeHornblendeArgon.csv',status='new',action='write',position='rewind')
-        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nd)
+        ! write (71,'(1025a)') 'Misfit',(','//cAges(k),k=1,nb_inverted_parameters)
       ! write (71,'("Predicted Hornblende Argon Ages")')
       close (71)
      endif
@@ -241,10 +241,10 @@ program Main
     endif
   endif
 
-  if (nd.eq.0) then
-    call forward (nd, par, misfit, run, 0)
+  if (nb_inverted_parameters.eq.0) then
+    call forward (nb_inverted_parameters, par, misfit, run, 0)
   else
-    call NA (nd, range, run)
+    call NA (nb_inverted_parameters, range, run)
   endif
 
 end program Main

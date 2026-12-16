@@ -1,4 +1,4 @@
-subroutine testTopo (p,nx,ny,nz,xl,yl,zl,timesteps,dosteps,nstep,xlon1,xlat1,xlon2,xlat2,fltflag)
+subroutine testTopo (p,nx,ny,nz,xl,yl,crust_thickness,timesteps,dosteps,nstep,xlon1,xlat1,xlon2,xlat2,fltflag)
 
 use Pecube
 use DEM
@@ -7,11 +7,11 @@ implicit none
 
 type (parameters) p
 character line*1024,run*5,fnme*300,obsfile*300,cs*3,dum_char*50
-integer nx0,ny0,nskip,nstep,istep,isoflag,nxiso,nyiso,nz,i,j,k,ii,jj,nx,ny,nobs,ij,nobs1,nobs2,nobs3,nobs4,nobs5,nobs6
+integer nx0,ny0,nskip,nstep,istep,isostasy_flag,nxiso,nyiso,nz,i,j,k,ii,jj,nx,ny,nb_observation,ij,nb_observation_thermochronometers,nb_observation_tt_paths,nb_observation_he43,nb_observation_tl,nb_observation_osl,nb_observation_esr
 integer nfnme,nobsfile,iunit,icon1,icon2,icon3,icon4,itime,fltflag,mftflag,ftlflag
-double precision dx,dy,xlon,xlat,tau,rhoc,rhom,young,poisson,thickness,dum,tprevious
-double precision crustal_thickness,diffusivity,tmax,tmsl,tlapse,heatproduction
-double precision zl,xl,yl,x,y,h
+double precision dx,dy,xlon,xlat,tau,density_crust,density_mantle,young,poisson,elastic_thickness,dum,tprevious
+double precision crustal_thickness,diffusivity,basal_temperature,sealevel_temperature,temperature_lapserate,heatproduction
+double precision crust_thickness,xl,yl,x,y,h
 double precision topoRef !Maxime
 double precision,dimension(:),allocatable::timek,topomag,topooffset,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11
 double precision,dimension(:),allocatable::timek_temp2,topomag_temp2,topooffset_temp2,x_array,phase_array_temp2
@@ -344,14 +344,14 @@ endif
 
   xl=dx*(nx-1)*nskip*111.11*cos((xlat+dy*ny0/2.)*3.141592654/180.)
   yl=dy*(ny-1)*nskip*111.11
-  zl=crustal_thickness/1.e3
-  z=z/crustal_thickness*zl
+  crust_thickness=crustal_thickness/1.e3
+  z=z/crustal_thickness*crust_thickness
   ztemp = z
 
   else
 
-  zl=crustal_thickness/1.e3
-  z=z/crustal_thickness*zl
+  crust_thickness=crustal_thickness/1.e3
+  z=z/crustal_thickness*crust_thickness
   ztemp = z
   xl=(xlon2-xlon1)*111.11*cos((xlat+(xlat2-xlat1)/2.)*3.141592654/180.)
   yl=(xlat2-xlat1)*111.11
@@ -463,21 +463,21 @@ if (nx0.gt.0) then
             y=yl*float(j-1)/float(ny-1)
             ij=ij+1
             if (topomag(istep+1).lt.0) then
-              write(iunit,'(3f16.11)') x,y,zsmooth(ij)+zl
+              write(iunit,'(3f16.11)') x,y,zsmooth(ij)+crust_thickness
             else                             
                if (p%topo_ref.lt.5.and.Headward.eq.0) then
-                   write(iunit,'(3f16.11)') x,y,topoRef-(topomag(istep+1)*(topoRef-z(ij)))+topooffset(istep+1)+zl !Maxime
+                   write(iunit,'(3f16.11)') x,y,topoRef-(topomag(istep+1)*(topoRef-z(ij)))+topooffset(istep+1)+crust_thickness !Maxime
                elseif (p%topo_ref.lt.5.and.Headward.eq.1) then
                 write(iunit,'(f18.13)') x,y,NewTopo(ij)
                else
                    ! Compute new topo
                    if (z(ij).gt.topoRef.and.topomag(istep+1).ne.0) then
-                      ztemp(ij) = topoRef-(1/topomag(istep+1)*(topoRef-z(ij)))+topooffset(istep+1) +zl
+                      ztemp(ij) = topoRef-(1/topomag(istep+1)*(topoRef-z(ij)))+topooffset(istep+1) +crust_thickness
         !               if (ztemp(ij).gt.maxval(z(:))) then
         !                  ztemp(ij) = maxval(z(:))
         !               endif
                    else
-                        ztemp(ij) = topoRef-(topomag(istep+1)*(topoRef-z(ij)))+topooffset(istep+1) +zl
+                        ztemp(ij) = topoRef-(topomag(istep+1)*(topoRef-z(ij)))+topooffset(istep+1) +crust_thickness
                    endif
                    write(iunit,'(3f16.11)') x,y,ztemp(ij)   
                endif
@@ -535,11 +535,11 @@ else
   if (topomag(istep+1).lt.0.) then
     write(iunit,'(3f16.11)') (xz(i)-xlon1)/(xlon2-xlon1)*xl, &
                             (yz(i)-xlat1)/(xlat2-xlat1)*yl, &
-                            zsmooth(i)+zl
+                            zsmooth(i)+crust_thickness
   else                          
     write(iunit,'(3f16.11)') (xz(i)-xlon1)/(xlon2-xlon1)*xl, &
                            (yz(i)-xlat1)/(xlat2-xlat1)*yl, &
-                           topoRef-(topomag(istep+1)*(topoRef-z(ij)))+topooffset(istep+1)+zl
+                           topoRef-(topomag(istep+1)*(topoRef-z(ij)))+topooffset(istep+1)+crust_thickness
   endif
   enddo
 write(iunit,'(A6, 2I10)') 'CELLS ',-ny0,(1+3)*(-ny0)
@@ -572,23 +572,23 @@ if (obsfile(1:nobsfile).eq.'Nil') return
 
 !call read_data_folder ( run//'/data/'//obsfile(1:nobsfile), .FALSE., xlon1, xlon2, xlat1, xlat2, 0, 0)
 call read_data_folder (run//'/data/'//obsfile(1:nobsfile), .FALSE., p%lon0, p%lon0+(nx-1)*dx*nskip,&
-      p%lat0, p%lat0+(ny-1)*dy*nskip, 0, 0, nobs1, nobs2, nobs3, nobs4, nobs5, nobs6) !Maxime - changed xlon1,xlon2,xlat1,xlat2 into p%**
+      p%lat0, p%lat0+(ny-1)*dy*nskip, 0, 0, nb_observation_thermochronometers, nb_observation_tt_paths, nb_observation_he43, nb_observation_tl, nb_observation_osl, nb_observation_esr) !Maxime - changed xlon1,xlon2,xlat1,xlat2 into p%**
 
 open (88, file = run//'/data/'//obsfile(1:nobsfile)//'0000.txt',status='old')
 
 !open (88,file=run//'/data/'//obsfile(1:nobsfile)//'.txt',status='old')
-!read (88,*) nobs1
-!nobs1=iabs(nobs1)
-!  do i=1,nobs1
+!read (88,*) nb_observation_thermochronometers
+!nb_observation_thermochronometers=iabs(nb_observation_thermochronometers)
+!  do i=1,nb_observation_thermochronometers
 !  read (88,*)
 !  enddo
-!nobs2=0
-!read (88,*,end=1111) nobs2
-!1111 nobs2=iabs(nobs2)
-nobs=nobs1+nobs2+nobs3+nobs4+nobs5+nobs6
+!nb_observation_tt_paths=0
+!read (88,*,end=1111) nb_observation_tt_paths
+!1111 nb_observation_tt_paths=iabs(nb_observation_tt_paths)
+nb_observation=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+nb_observation_esr
 !rewind (88)
 !read (88,*)
-allocate (a1(nobs),a2(nobs),a3(nobs),a4(nobs),a5(nobs),a6(nobs),a7(nobs),a8(nobs),a9(nobs),a10(nobs),a11(nobs))
+allocate (a1(nb_observation),a2(nb_observation),a3(nb_observation),a4(nb_observation),a5(nb_observation),a6(nb_observation),a7(nb_observation),a8(nb_observation),a9(nb_observation),a10(nb_observation),a11(nb_observation))
 
 a1=-1.d0
 a2=-1.d0
@@ -605,8 +605,8 @@ write(iunit,'(a)')'# vtk DataFile Version 3.0'
 write(iunit,'(a)')'AgeData'
 write(iunit,'(a)')'ASCII'
 write(iunit,'(a)')'DATASET UNSTRUCTURED_GRID'
-write(iunit,'(a7,i10,a6)')'POINTS ',nobs,' float'
-  do i=1,nobs1
+write(iunit,'(a7,i10,a6)')'POINTS ',nb_observation,' float'
+  do i=1,nb_observation_thermochronometers
   read (88,*) x,y,h,a1(i),dum,a2(i),dum,a3(i),dum,a4(i),dum,a5(i),dum,a6(i),dum,a7(i),dum,a8(i),dum
   !print *, 'h = ', h
   !Ensure xlonobs is correct relative to xlon - Maxime
@@ -622,7 +622,7 @@ write(iunit,'(a7,i10,a6)')'POINTS ',nobs,' float'
   endif
   x=(x-xlon1)/(xlon2-xlon1)*xl
   y=(y-xlat1)/(xlat2-xlat1)*yl
-  write(iunit,'(3f16.11)') x,y,abs(h)/1.e3+zl ! elevation h is absolute value when there is non-zero topography, for borehole take true value
+  write(iunit,'(3f16.11)') x,y,abs(h)/1.e3+crust_thickness ! elevation h is absolute value when there is non-zero topography, for borehole take true value
   enddo
 a1=max(a1,-1.d0)
 a2=max(a2,-1.d0)
@@ -635,7 +635,7 @@ a8=max(a8,-1.d0)
 !read (88,*,end=1112)
 !1112 continue
 
-  do i=nobs1+1,nobs1+nobs2+nobs3
+  do i=nb_observation_thermochronometers+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43
   read (88,*) x,y,h
   !Ensure xlonobs is correct relative to xlon - Maxime
   if (topoDEM) then
@@ -650,89 +650,89 @@ a8=max(a8,-1.d0)
   endif
   x=(x-xlon1)/(xlon2-xlon1)*xl
   y=(y-xlat1)/(xlat2-xlat1)*yl
-  write(iunit,'(3f16.11)') x,y,abs(h)/1.e3+zl
+  write(iunit,'(3f16.11)') x,y,abs(h)/1.e3+crust_thickness
   enddo
 
-  do i=nobs1+nobs2+nobs3+1,nobs1+nobs2+nobs3+nobs4
+  do i=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl
     read (88,*) dum_char,x,y,h,dum,dum,dum,dum,dum,dum,dum,a9(i),dum
     x=(x-xlon1)/(xlon2-xlon1)*xl
     y=(y-xlat1)/(xlat2-xlat1)*yl
-    write(iunit,'(3f16.11)') x,y,abs(h)/1.e3+zl
+    write(iunit,'(3f16.11)') x,y,abs(h)/1.e3+crust_thickness
     enddo
 a9=max(a9,-1.d0)
-do i=nobs1+nobs2+nobs3+nobs4+1,nobs1+nobs2+nobs3+nobs4+nobs5
+do i=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl
   read (88,*) dum_char,x,y,h,dum,dum,dum,dum,dum,dum,dum,a10(i),dum,dum
   x=(x-xlon1)/(xlon2-xlon1)*xl
   y=(y-xlat1)/(xlat2-xlat1)*yl
-  write(iunit,'(3f16.11)') x,y,abs(h)/1.e3+zl
+  write(iunit,'(3f16.11)') x,y,abs(h)/1.e3+crust_thickness
   enddo
 a10=max(a10,-1.d0)
 
-do i=nobs1+nobs2+nobs3+nobs4+nobs5+1,nobs1+nobs2+nobs3+nobs4+nobs5+nobs6
+do i=nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+1,nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+nb_observation_esr
   read (88,*) dum_char,x,y,h,dum,dum,dum,dum,dum,a11(i),dum,dum
   x=(x-xlon1)/(xlon2-xlon1)*xl
   y=(y-xlat1)/(xlat2-xlat1)*yl
-  write(iunit,'(3f16.11)') x,y,abs(h)/1.e3+zl
+  write(iunit,'(3f16.11)') x,y,abs(h)/1.e3+crust_thickness
   enddo
 a11=max(a11,-1.d0)        
-write(iunit,'(A6, 2I10)') 'CELLS ',1,nobs+1
-write (iunit,'(256I10)') nobs,(i-1,i=1,nobs)
+write(iunit,'(A6, 2I10)') 'CELLS ',1,nb_observation+1
+write (iunit,'(256I10)') nb_observation,(i-1,i=1,nb_observation)
 write(iunit,'(A11, I10)') 'CELL_TYPES ',1
 write (iunit,'(I10)') 2
-write(iunit,'(a11,i10)')'POINT_DATA ',nobs
+write(iunit,'(a11,i10)')'POINT_DATA ',nb_observation
 write(iunit,'(a)')'SCALARS ApatiteHeAge float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
-  do i=1,nobs
+  do i=1,nb_observation
   write (iunit,'(f18.5)') a1(i)
   enddo
 write(iunit,'(a)')'SCALARS ApatiteFTAge float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
-  do i=1,nobs
+  do i=1,nb_observation
   write (iunit,'(f18.5)') a2(i)
   enddo
 write(iunit,'(a)')'SCALARS ZirconHeAge float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
-  do i=1,nobs
+  do i=1,nb_observation
   write (iunit,'(f18.5)') a3(i)
   enddo
 write(iunit,'(a)')'SCALARS ZirconFTAge float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
-  do i=1,nobs
+  do i=1,nb_observation
   write (iunit,'(f18.5)') a4(i)
   enddo
 write(iunit,'(a)')'SCALARS KSparArAge float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
-  do i=1,nobs
+  do i=1,nb_observation
   write (iunit,'(f18.5)') a5(i)
   enddo
 write(iunit,'(a)')'SCALARS BiotiteArAge float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
-  do i=1,nobs
+  do i=1,nb_observation
   write (iunit,'(f18.5)') a6(i)
   enddo
 write(iunit,'(a)')'SCALARS MuscoviteArAge float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
-  do i=1,nobs
+  do i=1,nb_observation
   write (iunit,'(f18.5)') a7(i)
   enddo
 write(iunit,'(a)')'SCALARS HornblendeArAge float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
-  do i=1,nobs
+  do i=1,nb_observation
   write (iunit,'(f18.5)') a8(i)
   enddo
 write(iunit,'(a)')'SCALARS NnTL float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
-  do i=1,nobs
+  do i=1,nb_observation
   write (iunit,'(f18.5)') a9(i)
   enddo
 write(iunit,'(a)')'SCALARS NnOSL float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
-  do i=1,nobs
+  do i=1,nb_observation
   write (iunit,'(f18.5)') a10(i)
   enddo
   write(iunit,'(a)')'SCALARS NnESR float 1'
   write(iunit,'(a)')'LOOKUP_TABLE default'
-    do i=1,nobs
+    do i=1,nb_observation
     write (iunit,'(f18.5)') a11(i)
     enddo
 close(iunit)

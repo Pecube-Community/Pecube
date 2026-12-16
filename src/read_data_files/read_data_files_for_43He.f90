@@ -1,7 +1,7 @@
 
 !----------------------------
 
-subroutine read_data_files_for_43He (folder, cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs, is_unix)
+subroutine read_data_files_for_43He (folder, cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation, is_unix)
 
 ! this subroutine finds and reads the thermal histories from all files contained in folder
 ! and writes it to unit 111 (the data input file for Pecube)
@@ -12,11 +12,11 @@ implicit none
 
 double precision, intent(in) :: xlon1, xlon2, xlat1, xlat2
 character*(*) :: folder
-integer, intent(in) :: nd
+integer, intent(in) :: nb_inverted_parameters
 character(len=1024) :: fnme
 integer :: idurh, jdurh, itemph, jtemph, irel, jrel, idrel, jdrel, iarel, jarel, idarel, jdarel
 integer :: ilat, jlat, ilon, jlon, iheight, jheight, iage, jage, idage, jdage, isize, jsize, isample, jsample
-integer :: nobs, nhist, iuppm, juppm, ithppm, jthppm, irmr0, jrmr0
+integer :: nb_observation, nb_tt_paths, iuppm, juppm, ithppm, jthppm, irmr0, jrmr0
 character*100 :: sample, field,sample_prev
 double precision :: lat, lon, height,size43,age,dage
 double precision :: temph(10000),durh(10000),rel(10000),drel(10000),arel(10000),darel(10000)
@@ -28,7 +28,7 @@ logical is_unix
 
 ! first count the number of 43 samples in all files
 
-nobs = 0
+nb_observation = 0
 
 open (8, file='tmp/data_lst'//cproc//'.txt', status='old', err=996)
 
@@ -76,7 +76,7 @@ open (8, file='tmp/data_lst'//cproc//'.txt', status='old', err=996)
            field = read_string(9, ilon, jsample)
            read(field,*) lon
 !          if (lon.lt.0.d0) lon = lon + 360.d0
-           if ((lon - xlon1)*(lon - xlon2).le.0.d0 .and. (lat - xlat1)*(lat - xlat2).le.0.d0) nobs = nobs + 1
+           if ((lon - xlon1)*(lon - xlon2).le.0.d0 .and. (lat - xlat1)*(lat - xlat2).le.0.d0) nb_observation = nb_observation + 1
           endif !end sample.ne.''
 888     continue
         enddo ! end do while
@@ -89,9 +89,9 @@ open (8, file='tmp/data_lst'//cproc//'.txt', status='old', err=996)
 995 close (8)
 996 continue
 
-if (nd.eq.0) print*,'Number of 43He Age Data:',nobs
+if (nb_inverted_parameters.eq.0) print*,'Number of 43He Age Data:',nb_observation
 
-if (nobs.eq.0) return
+if (nb_observation.eq.0) return
 
 open (111, file = folder//cproc//'.txt', access = 'append')
 
@@ -130,20 +130,20 @@ open (8, file='tmp/data_lst'//cproc//'.txt', status='old', err=994)
       if (isample.ne.0) then
         sample=''
         sample_prev = ''
-        nhist=0
+        nb_tt_paths=0
 
         do while (trim(sample).ne.'NotFound')
           jsample = jsample + 1
           sample = read_string(9, isample, jsample)
           if (trim(sample).ne.trim(sample_prev).or.sample.eq.'NotFound') then
               ! Write data in temporary file
-              if (nhist.ne.0) then
+              if (nb_tt_paths.ne.0) then
                 if ((lon - xlon1)*(lon - xlon2).le.0.d0 .and. (lat - xlat1)*(lat - xlat2).le.0.d0) then
-                  write (111,*) sample_prev,lon,lat,height,size43,age,dage,nhist,UPPM,THPPM,RMR0,&
-                  (temph(i),durh(i),rel(i),drel(i),arel(i),darel(i),i=1,nhist) ! Maxime added UPPM and THPPM
+                  write (111,*) sample_prev,lon,lat,height,size43,age,dage,nb_tt_paths,UPPM,THPPM,RMR0,&
+                  (temph(i),durh(i),rel(i),drel(i),arel(i),darel(i),i=1,nb_tt_paths) ! Maxime added UPPM and THPPM
                 endif
               endif
-              nhist = 0 
+              nb_tt_paths = 0 
           endif
           sample_prev = sample
           if (trim(sample).ne.''.and.trim(sample).ne.'NotFound') then
@@ -229,31 +229,31 @@ open (8, file='tmp/data_lst'//cproc//'.txt', status='old', err=994)
               ! Read duration
               field = read_string(9, idurh, jsample)
               if (field.ne.''.and.field.ne.'NotFound') then
-                nhist = nhist + 1
+                nb_tt_paths = nb_tt_paths + 1
                 field = read_string(9, idurh, jsample)
-                read (field,*,err=896) durh(nhist)
+                read (field,*,err=896) durh(nb_tt_paths)
                 ! Read temperature
                 field = read_string(9, itemph, jsample)
-                read (field,*,err=895) temph(nhist)
+                read (field,*,err=895) temph(nb_tt_paths)
                 ! Read release 3He
                 field = read_string(9, irel, jsample)
-                read (field,*,err=894) rel(nhist)
+                read (field,*,err=894) rel(nb_tt_paths)
                 ! Read error release 3He
                 if (idrel.ne.0) then
                   field = read_string(9, idrel, jsample)
-                  read (field,*,err=893) drel(nhist)
+                  read (field,*,err=893) drel(nb_tt_paths)
                 else
-                  drel(nhist) = rel(nhist)*0.1d0
+                  drel(nb_tt_paths) = rel(nb_tt_paths)*0.1d0
                 endif
                 ! Read release 4He
                 field = read_string(9, iarel, jsample)
-                read (field,*,err=892) arel(nhist)
+                read (field,*,err=892) arel(nb_tt_paths)
                 ! Read error release 4He
                 if (idarel.ne.0) then
                   field = read_string(9, idarel, jsample)
-                  read (field,*,err=891) darel(nhist)
+                  read (field,*,err=891) darel(nb_tt_paths)
                 else
-                  darel(nhist) = arel(nhist)*0.1d0
+                  darel(nb_tt_paths) = arel(nb_tt_paths)*0.1d0
                 endif
               endif
           endif

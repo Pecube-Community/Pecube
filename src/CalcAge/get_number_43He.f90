@@ -1,7 +1,7 @@
 
 
 !---------------------------------------------------------------------------------------------------
-subroutine get_number_43He (dataFolder, nobs, is_unix, run, nhist)
+subroutine get_number_43He (dataFolder, nb_observation, is_unix, run, nb_tt_paths)
 
 use read_string_module
 
@@ -10,16 +10,16 @@ implicit none
 character*(*) :: dataFolder,run
 character(len=1024) :: fnme
 integer :: isample, jsample, idurh, jdurh
-integer :: nobs
-integer, dimension(50) :: nhist
+integer :: nb_observation
+integer, dimension(50) :: nb_tt_paths
 character*100 :: sample,sample_prev,field
 character(len=1024) :: folderOS
 logical is_unix
 
 ! first count the number of 43 samples in all files
 
-nobs = 0
-nhist = 0 ! Number os heating step for each spectrum
+nb_observation = 0
+nb_tt_paths = 0 ! Number os heating step for each spectrum
 
 ! Open input 4He/3He file. it should have been written by Pecube
 if (is_unix) then
@@ -44,19 +44,19 @@ if (isample.ne.0) then ! if found
      sample_prev = sample
      ! If reading is a success add sample to count
      if (sample.ne.''.and.sample.ne.'NotFound') then
-        nobs = nobs + 1
+        nb_observation = nb_observation + 1
      endif 
      888   continue
      ! Read duration
      field = read_string(9, idurh, jsample)
      if (field.ne.''.and.field.ne.'NotFound') then
-        nhist(nobs) = nhist(nobs) + 1
+        nb_tt_paths(nb_observation) = nb_tt_paths(nb_observation) + 1
      endif
     enddo ! end do while
 endif
 
 close (9) ! close 43He input file
 
-if (nobs.eq.0) return ! No 4He/3He data found
+if (nb_observation.eq.0) return ! No 4He/3He data found
 
 end subroutine get_number_43He

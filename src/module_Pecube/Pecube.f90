@@ -120,7 +120,7 @@ module Pecube
   double precision :: basal_temperature = 700.d0
   character*128 :: basal_temperature_desc = "Basal temperature (in C)"
   
-  double precision :: D_heat = 20.d0
+  double precision :: EFOLDING_depth = 20.d0
   character*128 :: D_heat_desc = "e-folding depth for exponential decrease in heat production."
 
   double precision :: sea_level_temperature = 0.d0
@@ -129,7 +129,7 @@ module Pecube
   double precision :: lapse_rate = 0.d0
   character*128 :: lapse_rate_desc = "Atmospheric lapse rate (in C/m)"
 
-  integer :: heatprod_flag = 0
+  integer :: heat_production_flag = 0
   character*128 :: heatprod_flag_desc = "Flag for heat production: 0 = uniform HP, 1 = vertically non-uniform (e-folding)"
 
   double precision :: heat_production = 0.d0
@@ -648,30 +648,30 @@ module Pecube
 
   interface scanfile
 
-    subroutine iscanfile (fnme,text,res,res_desc,ires,vocal,nd,range,par)
+    subroutine iscanfile (fnme,text,res,res_desc,ires,vocal,nb_inverted_parameters,range,par)
     character*(*) fnme,text,res_desc
     integer,intent(out)::res
     integer,intent(out)::ires
     integer,intent(in)::vocal
-    integer,intent(inout)::nd
+    integer,intent(inout)::nb_inverted_parameters
     real*4,intent(inout)::range(2,1024),par(1024)
     end subroutine iscanfile
 
-    subroutine dscanfile (fnme,text,res,res_desc,ires,vocal,nd,range,par)
+    subroutine dscanfile (fnme,text,res,res_desc,ires,vocal,nb_inverted_parameters,range,par)
     character*(*) fnme,text,res_desc
     double precision,intent(out)::res
     integer,intent(out)::ires
     integer,intent(in)::vocal
-    integer,intent(inout)::nd
+    integer,intent(inout)::nb_inverted_parameters
     real*4,intent(inout)::range(2,1024),par(1024)
     end subroutine dscanfile
 
-    subroutine cscanfile (fnme,text,res,res_desc,ires,vocal,nd,range,par)
+    subroutine cscanfile (fnme,text,res,res_desc,ires,vocal,nb_inverted_parameters,range,par)
     character*(*) fnme,text,res_desc
     character*(*),intent(out)::res
     integer,intent(out)::ires
     integer,intent(in)::vocal
-    integer,intent(inout)::nd
+    integer,intent(inout)::nb_inverted_parameters
     real*4,intent(inout)::range(2,1024),par(1024)
     end subroutine cscanfile
 

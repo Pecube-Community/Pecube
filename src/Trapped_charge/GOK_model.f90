@@ -1,8 +1,8 @@
 
 
 !#######################################################################################################################
-subroutine GOK_model(tim, temp, nstep, ddot, D0, a, Et, s, b,&
- imax, nnf_array, ageESR_array, nobs, iobs)
+subroutine GOK_model(tim, temp, nstep, ddot, D0, a, Trap_depth, s, b,&
+ imax, nnf_array, ageESR_array, nb_observation, iobs)
 
 ! function to compute the relative trap content from a given time-temperature
 ! history (tim-temp) of length nstep, given a set of kinetic parameters 
@@ -12,12 +12,12 @@ subroutine GOK_model(tim, temp, nstep, ddot, D0, a, Et, s, b,&
 implicit none
 
 ! Inputs
-integer nstep, nobs, iobs
+integer nstep, nb_observation, iobs
 double precision tim(nstep), temp(nstep)
-double precision ddot, D0, a, Et, s, b, imax
+double precision ddot, D0, a, Trap_depth, s, b, imax
 
 ! Outputs
-double precision nnf_array(nstep,nobs), ageESR_array(nstep,nobs)
+double precision nnf_array(nstep,nb_observation), ageESR_array(nstep,nb_observation)
 
 ! Local parameters
 double precision, dimension(:), allocatable :: nNf, T
@@ -38,10 +38,10 @@ Ma_inv = 1.d0 / Ma
 dtemp_max = 1.0d0 ! 1°C maximum temperature change per time step
 max_dt = 0.01d0 ! max time step for GOK
 nsub = 1
-! print *, 'Doser = ',ddot, ddot_out 
+! print *, 'Sample_dose_rate = ',ddot, ddot_out 
 ! print *, 'D0 = ',D0
 ! print *, 's = ',s, s_out
-! print *, 'Et = ',Et
+! print *, 'Trap_depth = ',Trap_depth
 ! print *, 'a = ',a
 ! print *, 'b = ', b
 ! print *, 'imax = ',imax
@@ -98,7 +98,7 @@ do i = 2,nstep
     do istep = 1, ntime
         Temperature = T1 + rate * (dt*(istep-0.5)) !Mid-point
         ! Calculate inverse thermal lifetime
-        inv_tauth = s_out * exp(-Et / (kb*Temperature))
+        inv_tauth = s_out * exp(-Trap_depth / (kb*Temperature))
         ! Derivatives for integration
         xkd = -a*magic_ratio*(1.d0-nN_temp)**(a-1)-b*(nN_temp)**(b-1)*inv_tauth
         xk = magic_ratio*(1.d0-nN_temp)**a - (nN_temp)**b*inv_tauth

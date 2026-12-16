@@ -17,7 +17,7 @@
       real*4 zjunk,timenow
       double precision OSL_doser,OSL_D0,OSL_Et,OSL_Eu,OSL_logs,OSL_logrho,params(8),res
       double precision OSL_a,OSL_Lmax, OSL_b
-      integer iproc,nd, OSL_Model
+      integer iproc,nb_inverted_parameters, OSL_Model
 
       external Luminescence
       double precision nnf_array(nrec,1), ageOSL_array(nrec,1)
@@ -29,7 +29,7 @@
       ageOSL = 0.
 
         do i=1,nsurf
-        if (iproc.eq.0.and.nd.eq.0) call screen_counter (i,nsurf,0)
+        if (iproc.eq.0.and.nb_inverted_parameters.eq.0) call screen_counter (i,nsurf,0)
         ij=(i-1)*nz+1
             do irec=1,nrec
             read (100+istep,rec=irec) ztime(irec),(zjunk,k=1,i-1),ztemp(irec), &
@@ -74,7 +74,7 @@
 
         enddo
 
-      if (iproc.eq.0.and.nd.eq.0) print*,''
+      if (iproc.eq.0.and.nb_inverted_parameters.eq.0) print*,''
 
       deallocate (ztime,ztime_3,ztemp,ztemp_3,depth)
 

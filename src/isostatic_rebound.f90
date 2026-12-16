@@ -1,14 +1,14 @@
-      subroutine isostatic_rebound (topoa,topob,xsurf,ysurf,nsurf,rsurf,rhoc,rhom, &
-                                    nx,ny,nxiso,nyiso,xstep,ystep,young,poisson,thickness)
+      subroutine isostatic_rebound (previous_topo_isostasy,current_topo_isostasy,xsurf,ysurf,nsurf,rebound_isostasy,density_crust,density_mantle, &
+                                    nx,ny,nxiso,nyiso,xstep,ystep,young,poisson,elastic_thickness)
 
       implicit none
 
-      double precision topoa(nsurf),topob(nsurf),xsurf(nsurf),ysurf(nsurf),rsurf(nsurf)
+      double precision previous_topo_isostasy(nsurf),current_topo_isostasy(nsurf),xsurf(nsurf),ysurf(nsurf),rebound_isostasy(nsurf)
       double precision,dimension(:,:),allocatable :: load
       double precision,dimension(:),allocatable :: workx,worky
 
       integer nsurf,nx,ny,nxiso,nyiso
-      double precision rhoc,rhom,xstep,ystep,young,poisson,thickness
+      double precision density_crust,density_mantle,xstep,ystep,young,poisson,elastic_thickness
       double precision g,fact,xl,yl,pi,pixl,piyl,d,xk,fj,fi,tij
       integer nx1,ny1,i,j,ij,ii,jj
 
@@ -21,14 +21,14 @@
 
 1     continue
 
-      fact=rhoc*g*xstep*ystep
+      fact=density_crust*g*xstep*ystep
       xl=(nxiso-1)*xstep
       yl=(nyiso-1)*ystep
       pi=3.141592654
       pixl=pi/xl
       piyl=pi/yl
-      d=young/12./(1.-poisson**2)*thickness**3
-      xk=(rhom-rhoc)*g
+      d=young/12./(1.-poisson**2)*elastic_thickness**3
+      xk=(density_mantle-density_crust)*g
 
       nx1=(nxiso-nx)/2
       ny1=(nyiso-ny)/2
@@ -43,7 +43,7 @@
           print*,ii,jj,i,j,nx1,ny1
           stop 'error in isostatic_rebound '
           endif
-          load(ii,jj)=(topoa(ij)-topob(ij))*1.e3*fact
+          load(ii,jj)=(previous_topo_isostasy(ij)-current_topo_isostasy(ij))*1.e3*fact
           enddo
         enddo
 
@@ -91,7 +91,7 @@
           print*,ii,jj,i,j,nx1,ny1
           stop 'error in isostatic_rebound '
           endif
-          rsurf(ij)=load(ii,jj)/1.e3
+          rebound_isostasy(ij)=load(ii,jj)/1.e3
           enddo
         enddo
 

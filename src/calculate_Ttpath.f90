@@ -1,5 +1,5 @@
-subroutine calculate_ttpath (nrec,nsurf,nz,istep,nhist,thist,temphist, &
-                                   iproc,nd)
+subroutine calculate_ttpath (nrec,nsurf,nz,istep,nb_tt_paths,ttpath_time,ttpath_temperature, &
+                                   iproc,nb_inverted_parameters)
 !--------------------------------------------------------------------------
 ! subroutine to return the temperature for a given set of time values
 !--------------------------------------------------------------------------
@@ -7,11 +7,11 @@ subroutine calculate_ttpath (nrec,nsurf,nz,istep,nhist,thist,temphist, &
   implicit none
 
   integer nsurf,nrec,nz,istep,i,ij,irec,k
-  integer nhist(nsurf)
-  double precision thist(1024,nsurf),temphist(1024,nsurf)
+  integer nb_tt_paths(nsurf)
+  double precision ttpath_time(1024,nsurf),ttpath_temperature(1024,nsurf)
   real*4,dimension(:),allocatable::depth,ztime,ztemp 
   real*4 zjunk,timenow
-  integer iproc,nd
+  integer iproc,nb_inverted_parameters
   double precision rat
   double precision,dimension(:,:),allocatable::mem
 
@@ -27,16 +27,16 @@ subroutine calculate_ttpath (nrec,nsurf,nz,istep,nhist,thist,temphist, &
 	timenow=ztime(nrec)
 	ztime=ztime-timenow
 
-	do k=1,nhist(i)
-	  temphist(k,i)=ztemp(nrec)
-	  if (thist(k,i).gt.ztime(1))then
-		temphist(k,i)=ztemp(1)
-		temphist(k,i)=-9999.d0
+	do k=1,nb_tt_paths(i)
+	  ttpath_temperature(k,i)=ztemp(nrec)
+	  if (ttpath_time(k,i).gt.ztime(1))then
+		ttpath_temperature(k,i)=ztemp(1)
+		ttpath_temperature(k,i)=-9999.d0
 	  else
 		do irec=1,nrec-1
-		  if ((thist(k,i)-ztime(irec))*(thist(k,i)-ztime(irec+1)).le.0.d0) then
-			rat=(thist(k,i)-ztime(irec+1))/(ztime(irec)-ztime(irec+1))
-			temphist(k,i)=ztemp(irec+1)+(ztemp(irec)-ztemp(irec+1))*rat
+		  if ((ttpath_time(k,i)-ztime(irec))*(ttpath_time(k,i)-ztime(irec+1)).le.0.d0) then
+			rat=(ttpath_time(k,i)-ztime(irec+1))/(ztime(irec)-ztime(irec+1))
+			ttpath_temperature(k,i)=ztemp(irec+1)+(ztemp(irec)-ztemp(irec+1))*rat
 		  endif
 		enddo
 	  endif
@@ -44,7 +44,7 @@ subroutine calculate_ttpath (nrec,nsurf,nz,istep,nhist,thist,temphist, &
 
   enddo
 
-  if (iproc.eq.0.and.nd.eq.0) print*,''
+  if (iproc.eq.0.and.nb_inverted_parameters.eq.0) print*,''
   
   deallocate (ztime,ztemp,depth)
   

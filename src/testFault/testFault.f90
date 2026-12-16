@@ -17,10 +17,10 @@ type (parameters) p
 type (faulttype),dimension(:),pointer::fault,faultp
 double precision,dimension(:,:,:),allocatable::x,y,z,vx,vy,vz
 integer nfault,i,j,k
-integer nx,ny,nz,fltflag,nd
+integer nx,ny,nz,fltflag,nb_inverted_parameters
 integer nstep,istep,jstep
 double precision xmin,xmax,ymin,ymax,zmin,zmax
-double precision dt,time,xl,yl,zl,xlon1,xlat1,xlon2,xlat2
+double precision dt,time,xl,yl,crust_thickness,xlon1,xlat1,xlon2,xlat2
 double precision timesteps(1000)
 integer dosteps(1000)
 character iq*1, run*5
@@ -42,9 +42,9 @@ endif
 ! read in the number of faults
 
 p%run_name = run
-! Initiate nd (mod. Xavier Robert; 2022/02/11)
-nd=0                                              
-call read_input_file (run//'/input/Pecube.in', 0, p, nd, range, param)
+! Initiate nb_inverted_parameters (mod. Xavier Robert; 2022/02/11)
+nb_inverted_parameters=0                                              
+call read_input_file (run//'/input/Pecube.in', 0, p, nb_inverted_parameters, range, param)
 nfault = p%nfault
 if (nfault.eq.0) nfault=1
 
@@ -57,15 +57,15 @@ print*,'Creating topo files'
 
 ! also generates the topo VTK files
 
-call testTopo (p,nx,ny,nz,xl,yl,zl,timesteps,dosteps,nstep,xlon1,xlat1,xlon2,xlat2,fltflag)
+call testTopo (p,nx,ny,nz,xl,yl,crust_thickness,timesteps,dosteps,nstep,xlon1,xlat1,xlon2,xlat2,fltflag)
 
 ! reads in the faults gemetry
 print *, 'Test Fault'
 if (nfault.eq.0) stop
 
-nd=0
-call read_in_fault_parameters (fault,nfault,xlon1,xlat1,xlon2,xlat2,xl,yl,zl,timesteps(nstep+1), &
-                               nd,range,param,run)
+nb_inverted_parameters=0
+call read_in_fault_parameters (fault,nfault,xlon1,xlat1,xlon2,xlat2,xl,yl,crust_thickness,timesteps(nstep+1), &
+                               nb_inverted_parameters,range,param,run)
 
 ! defines the 3D mesh
 xmin=0.d0
@@ -73,7 +73,7 @@ xmax=xl
 ymin=0.d0
 ymax=yl
 zmin=0.d0
-zmax=zl
+zmax=crust_thickness
 
 allocate (x(nx,ny,nz),y(nx,ny,nz),z(nx,ny,nz))
 

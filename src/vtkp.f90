@@ -1,9 +1,9 @@
-subroutine vtkp (h,nx,ny,nz,xl,yl,zl,istep)
+subroutine vtkp (h,nx,ny,nz,xl,yl,crust_thickness,istep)
 
 implicit none
 
 integer nx,ny,nz,istep
-double precision h(nx,ny,nz),xl,yl,zl
+double precision h(nx,ny,nz),xl,yl,crust_thickness
 character*4 cstep
 integer i,j,k,iunit
 
@@ -24,7 +24,7 @@ write(iunit,'(a7,i10,a6)')'POINTS ',nx*ny*nz,' float'
 do k=1,nz
   do j=1,ny
     do i=1,nx
-    write(iunit,'(3f16.11)') xl*float(i-1)/(nx-1),yl*float(j-1)/(ny-1),zl*float(k-1)/(nz-1)   
+    write(iunit,'(3f16.11)') xl*float(i-1)/(nx-1),yl*float(j-1)/(ny-1),crust_thickness*float(k-1)/(nz-1)   
     enddo
   enddo
 enddo

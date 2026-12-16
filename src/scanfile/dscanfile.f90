@@ -3,7 +3,7 @@
 
 !---------------------------------------------------------------------------
 
-subroutine dscanfile (fnme, text, res, res_desc, ires, vocal, nd, range, par)
+subroutine dscanfile (fnme, text, res, res_desc, ires, vocal, nb_inverted_parameters, range, par)
 
 !------------------------------------------------------------------------------|
 ! subroutine to read the value of a double precision  parameter whose name 
@@ -14,7 +14,7 @@ subroutine dscanfile (fnme, text, res, res_desc, ires, vocal, nd, range, par)
 character*(*) fnme,text,res_desc
 double precision res
 integer ires,vocal, num
-integer,intent(inout)::nd
+integer,intent(inout)::nb_inverted_parameters
 real*4,intent(inout)::range(2,1024),par(1024)
 character*10 text2
 character*10 text_temp
@@ -89,22 +89,22 @@ if (ieq/=0) then
           read (record(1:nrec),*,err=999) res
           ires=1
         elseif (icolon.ne.0 .and. istar.eq.0 .and. ihashtag.eq.0) then
-              nd=nd+1
-              read (record(1:icolon-1),*,err=999) range(1,nd)
-              read (record(icolon+1:nrec),*,err=999) range(2,nd)
-              res=par(nd)
+              nb_inverted_parameters=nb_inverted_parameters+1
+              read (record(1:icolon-1),*,err=999) range(1,nb_inverted_parameters)
+              read (record(icolon+1:nrec),*,err=999) range(2,nb_inverted_parameters)
+              res=par(nb_inverted_parameters)
               ires=1
             elseif (icolon.ne.0 .and. istar.ne.0 .and. ihashtag.eq.0) then !case for inversion
-                nd=nd+1
+                nb_inverted_parameters=nb_inverted_parameters+1
                 if (istar.gt.1) then
-                    read (record(1:icolon-1),*,err=999) range(1,nd) ! Record first number
+                    read (record(1:icolon-1),*,err=999) range(1,nb_inverted_parameters) ! Record first number
                     ires=996
-                  ! print *, 'range = ', range(2,nd)
+                  ! print *, 'range = ', range(2,nb_inverted_parameters)
                 elseif (istar.eq.1) then
-                    read (record(icolon+1:nrec),*,err=999) range(2,nd)
+                    read (record(icolon+1:nrec),*,err=999) range(2,nb_inverted_parameters)
                     ires=997
                 endif
-                res=par(nd)
+                res=par(nb_inverted_parameters)
             
         elseif (icolon.eq.0 .and. istar.ne.0) then
               nrec=1

@@ -14,11 +14,11 @@
       real*4 nN(nsurf)
       real*4,dimension(:),allocatable::depth,ztime,ztemp,ztime_3,ztemp_3    
       real*4 zjunk,timenow,ftld(17),ftldmean,ftldsd,grainsize(nsurf)
-      double precision fdist(200),alo,oldest_age,final_age,fmean
-      double precision ftdist(20,nsurf),tprevious
+      double precision fdist(200),alo,oldest_age,final_age,mean_fissiontrack_length
+      double precision fissiontrack_dist(20,nsurf),tprevious
       double precision TL_doser,TL_D0,TL_a,TL_b,TL_Et,TL_logs,TL_logrho,params(8),res
       integer aftmodel
-      integer iproc,nd, TL_Model
+      integer iproc,nb_inverted_parameters, TL_Model
 
       ! external TLModel
       external Luminescence
@@ -30,7 +30,7 @@
       nN=0.
 
         do i=1,nsurf
-        if (iproc.eq.0.and.nd.eq.0) call screen_counter (i,nsurf,0)
+        if (iproc.eq.0.and.nb_inverted_parameters.eq.0) call screen_counter (i,nsurf,0)
         ij=(i-1)*nz+1
             do irec=1,nrec
             read (100+istep,rec=irec) ztime(irec),(zjunk,k=1,i-1),ztemp(irec), &
@@ -62,7 +62,7 @@
         
         enddo
 
-      if (iproc.eq.0.and.nd.eq.0) print*,''
+      if (iproc.eq.0.and.nb_inverted_parameters.eq.0) print*,''
 
       deallocate (ztime,ztime_3,ztemp,ztemp_3,depth)
 

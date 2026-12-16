@@ -1,5 +1,5 @@
-subroutine GOK_FAD_model(tim, temp, nstep, ddot, D0, a, Et, s, b,&
- rhop,imax, nnf_array,age_array, nobs, iobs)
+subroutine GOK_FAD_model(tim, temp, nstep, ddot, D0, a, Trap_depth, s, b,&
+ rhop,imax, nnf_array,age_array, nb_observation, iobs)
 
 ! function to compute the relative trap content from a given time-temperature
 ! history (tim-temp) of length nstep, given a set of kinetic parameters 
@@ -9,25 +9,25 @@ subroutine GOK_FAD_model(tim, temp, nstep, ddot, D0, a, Et, s, b,&
 
 implicit none
 
-integer nstep, nrp, nobs, iobs, ntime
+integer nstep, nrp, nb_observation, iobs, ntime
 double precision tim(nstep), temp(nstep)
 
 double precision, dimension(:), allocatable :: nNf, rprime, pr, inv_tauath, inv_tauth, xkd, xk, T
 double precision, dimension(:), allocatable :: nN_temp,Df
 double precision, dimension(:,:), allocatable :: nN
-double precision Ma, ddot, D0, a, Et,s, b, rhop, agemax
+double precision Ma, ddot, D0, a, Trap_depth,s, b, rhop, agemax
 double precision ddot_out, s_out, rhop_out
 double precision kb, Hs, magic_ratio, dt, npr, imax
 double precision Temperature, rate
-double precision nnf_array(nstep,nobs), age_array(nstep,nobs)
+double precision nnf_array(nstep,nb_observation), age_array(nstep,nb_observation)
 double precision T1, T2, time1, time2, delta_time, delta_temp, dtemp_max, max_dt
 integer i, j, nsub
 
 Ma = 3600*24*365*1.d6
-! print *, 'Doser = ',ddot
+! print *, 'Sample_dose_rate = ',ddot
 ! print *, 'D0 = ',D0
 ! print *, 's = ',s
-! print *, 'Et = ',Et
+! print *, 'Trap_depth = ',Trap_depth
 ! print *, 'a = ',a
 ! print *, 'b = ', b
 ! print *, 'imax = ',imax
@@ -98,7 +98,7 @@ do i = 2,nstep
   do j = 1,ntime
     Temperature = T1 + rate * (dt*(j-0.5)) !Mid-point
     ! Calculate inverse thermal lifetime
-    inv_tauth = s_out*exp(-Et/(kb*Temperature))
+    inv_tauth = s_out*exp(-Trap_depth/(kb*Temperature))
     ! Derivatives for integration
     xkd = -a*magic_ratio*(1.d0-nN_temp)**(a-1)-b*(nN_temp)**(b-1)*inv_tauth-inv_tauath
     xk = magic_ratio*(1.d0-nN_temp)**a-(nN_temp)**b*inv_tauth-inv_tauath*nN_temp

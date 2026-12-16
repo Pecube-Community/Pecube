@@ -1,7 +1,7 @@
 
 !--------------------------------------------------------------------------------------------
 
-subroutine read_ifile (nd,param,misfit,run, iproc)
+subroutine read_ifile (nb_inverted_parameters,param,misfit,run, iproc)
 
     use Pecube
     
@@ -12,8 +12,8 @@ subroutine read_ifile (nd,param,misfit,run, iproc)
     type (parameters) p
     type (faulttype),dimension(:),allocatable::fault,faultp
     
-    integer nd, iproc
-    real*4 param(nd)
+    integer nb_inverted_parameters, iproc
+    real*4 param(nb_inverted_parameters)
     real*4 misfit
     real*4 range(2,1024)
     real*4 times(1000)
@@ -29,9 +29,9 @@ subroutine read_ifile (nd,param,misfit,run, iproc)
     
     eps=tiny(eps)
     
-    nd=0
+    nb_inverted_parameters=0
     check = 0
     p%run_name = run
-    call read_input_file (run//'/input/Pecube.in', 0, p, nd, range, param)
+    call read_input_file (run//'/input/Pecube.in', 0, p, nb_inverted_parameters, range, param)
 
 end subroutine read_ifile

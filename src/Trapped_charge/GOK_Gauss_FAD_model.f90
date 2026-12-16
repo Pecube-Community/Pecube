@@ -1,15 +1,15 @@
 
 
 !#########################################################################################
-subroutine GOK_Gauss_FAD_model(tim, temp, nstep, age_array,ddot, D0, s, Et, sigmaEt,rhop,&
-                            a,imax,nnf_array, nobs, iobs)
+subroutine GOK_Gauss_FAD_model(tim, temp, nstep, age_array,ddot, D0, s, Trap_depth, sigmaEt,rhop,&
+                            a,imax,nnf_array, nb_observation, iobs)
 
 ! function to compute the relative trap content from a given time-temperature
 ! history (tim-temp) of length nstep, given a set of kinetic parameters 
 ! trapping GOK Gauss model with fading (athermal detrapping) 
 implicit none
 
-integer nstep, nrp, nobs, iobs, ntime
+integer nstep, nrp, nb_observation, iobs, ntime
 double precision tim(nstep), temp(nstep), inv_tauth
 
 double precision, dimension(:), allocatable :: nNf, T,Df
@@ -19,10 +19,10 @@ double precision, dimension(:,:), allocatable :: nN2, nN_temp
 double precision, dimension(:,:,:), allocatable :: nN
 double precision Temperature, rate, nN_temp3
 
-double precision Ma, ddot, D0, Et, s, sigmaEt, rhop, agemax
+double precision Ma, ddot, D0, Trap_depth, s, sigmaEt, rhop, agemax
 double precision ddot_out, s_out, rhop_out, a, Hs, imax
 double precision kb, magic_ratio, dt, pi, npEa, npr
-double precision nnf_array(nstep,nobs), age_array(nstep,nobs)
+double precision nnf_array(nstep,nb_observation), age_array(nstep,nb_observation)
 integer i,j,k, nEa,istep, nsub
 double precision T1, T2, time1, time2, delta_time, delta_temp, dtemp_max,max_dt
 
@@ -36,10 +36,10 @@ if (rhop_out.lt.0) rhop_out = 0.d0
 dtemp_max = 1.0d0 ! 1°C maximum temperature change per time step
 max_dt = 0.01 ! maximum time step is 10 000 years
 nsub = 1
-! print *, 'Doser = ',ddot, ddot_out 
+! print *, 'Sample_dose_rate = ',ddot, ddot_out 
 ! print *, 'D0 = ',D0
 ! print *, 's = ',s, s_out
-! print *, 'Et = ',Et
+! print *, 'Trap_depth = ',Trap_depth
 ! print *, 'sigmaEt = ',sigmaEt
 ! print *, 'a = ',a
 ! print *, 'rhop = ',rhop
@@ -65,7 +65,7 @@ nEa = 100
 allocate (Ea(nEa), pEa(nEa))
 Ea =  (/((5.d0*i)/nEa, i=1,nEa)/)
 pi = 4.d0*atan(1.d0)
-pEa = exp(-0.5d0*((Ea-Et)/sigmaEt)**2)/(sigmaEt*sqrt(2.d0*pi))
+pEa = exp(-0.5d0*((Ea-Trap_depth)/sigmaEt)**2)/(sigmaEt*sqrt(2.d0*pi))
 npEa = sum(pEa)
 
 allocate (T(nstep), nNf(nstep), Df(nstep))

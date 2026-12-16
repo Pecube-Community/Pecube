@@ -15,10 +15,10 @@ double precision, dimension(nfield, nsample) :: obs
 integer :: i,j,jsample,it
 character*6, dimension(nfield) :: field_name
 double precision val
-integer, dimension(:,:), allocatable :: nobs
+integer, dimension(:,:), allocatable :: nb_observation
 
-allocate (nobs(nfield, nsample))
-nobs = 0
+allocate (nb_observation(nfield, nsample))
+nb_observation = 0
 
 ! gets data from file table into observation array
   do j = 1, ny
@@ -30,7 +30,7 @@ nobs = 0
               read (t(i,j),*,end=999,err=998) val
               if (obs(it,jsample).lt.-9998.) then
               obs(it,jsample) = val
-              nobs(it,jsample) = 1
+              nb_observation(it,jsample) = 1
               ! if we want several observations in same location (ex: AHe + 43He)
               ! this has to be commented...
 !               else
@@ -39,7 +39,7 @@ nobs = 0
 !               obs(it,jsample) = obs(it,jsample) + val
 !               print *, obs(it,jsample)
 !               print *, ''
-!               nobs(it,jsample) = nobs(it,jsample) + 1
+!               nb_observation(it,jsample) = nb_observation(it,jsample) + 1
               endif
   999       continue
             endif
@@ -48,9 +48,9 @@ nobs = 0
       endif
     enddo
   enddo
-where (nobs.ne.0) obs = obs/nobs
+where (nb_observation.ne.0) obs = obs/nb_observation
 
-deallocate (nobs)
+deallocate (nb_observation)
 
 !  do jsample = 1, nsample
 !  if (obs(1,jsample).lt.0.d0) obs(1,jsample) = obs(1,jsample) + 360.d0

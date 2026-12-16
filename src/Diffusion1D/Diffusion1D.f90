@@ -29,7 +29,7 @@
       Ea=138.d3
       R=8.314d0
 
-! stopping distance is expressed in radius units
+! stopping distance is expressed in grain_radius units
 
       stopping=0.2d0
 
@@ -37,7 +37,7 @@
 
       dt0=0.1d0
 
-! number of points used to discretize the radius of the grain
+! number of points used to discretize the grain_radius of the grain
 
       n=100
       dr=1.d0/(n-1)

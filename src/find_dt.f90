@@ -1,6 +1,6 @@
-      subroutine find_dt (zl,diffusivity,nsurf,zsurf,zsurfp, &
-                          nz,timesurf,timesurfp,istep,eps,ilog,nd, &
-                          dt,ntime,istatic,fault,nfault,usurf,min_dt)
+      subroutine find_dt (crust_thickness,diffusivity,nsurf,zsurf,zsurfp, &
+                          nz,timesurf,timesurfp,istep,eps,ilog,nb_inverted_parameters, &
+                          dt,ntime,istatic,fault,nfault,rock_advection_rate,min_dt)
 
       use Pecube
 
@@ -10,14 +10,14 @@
 
       type (faulttype) fault(nfault)
 
-      double precision zsurf(nsurf),zsurfp(nsurf),usurf(nsurf)
-      double precision zl,diffusivity,timesurf,timesurfp,eps,dt
+      double precision zsurf(nsurf),zsurfp(nsurf),rock_advection_rate(nsurf)
+      double precision crust_thickness,diffusivity,timesurf,timesurfp,eps,dt
       double precision dt1,dt2,dt3,Pecletz,Pesurf,dzmax,min_dt
-      integer nsurf,nz,istep,ilog,ntime,istatic,nfault,i,k,nd
+      integer nsurf,nz,istep,ilog,ntime,istatic,nfault,i,k,nb_inverted_parameters
 
 ! first constrain on time step from conduction
 
-      dt1=zl**2/abs(diffusivity)/100.
+      dt1=crust_thickness**2/abs(diffusivity)/100.
       dt = dt1
 ! second constrain on time step from advection
 
@@ -33,8 +33,8 @@
                   Pecletz=max(Pecletz,abs(fault(i)%velo(k)))
           enddo
         enddo
-      Pecletz=max(Pecletz,maxval(abs(usurf)))
-      if (abs(Pecletz).gt.eps) dt2=zl/abs(Pecletz)/100.
+      Pecletz=max(Pecletz,maxval(abs(rock_advection_rate)))
+      if (abs(Pecletz).gt.eps) dt2=crust_thickness/abs(Pecletz)/100.
 
 ! third constrain on time step from surface lowering
 
@@ -45,7 +45,7 @@
           dzmax=max(dzmax,zsurfp(i)-zsurf(i))
           enddo
         Pesurf=dzmax/(timesurf-timesurfp)
-        if (abs(Pesurf).gt.eps) dt3=zl/Pesurf/5.
+        if (abs(Pesurf).gt.eps) dt3=crust_thickness/Pesurf/5.
         endif
 
 ! find optimum time step and number of steps
@@ -74,14 +74,14 @@
         endif
 
       
-      if (nd.eq.0) then
+      if (nb_inverted_parameters.eq.0) then
             print *, ''
             print '(A16,F6.4,A5)', '    Time step = ', dt, ' Myrs'
             print *, ''
       endif
       
       
-      if (nd.eq.0.and.ilog.eq.1) write (9,*) 'ntime/dt/dt1/dt2/dt3= ',ntime,dt,dt1,dt2,dt3
+      if (nb_inverted_parameters.eq.0.and.ilog.eq.1) write (9,*) 'ntime/dt/dt1/dt2/dt3= ',ntime,dt,dt1,dt2,dt3
 
       return
       end

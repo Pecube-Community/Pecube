@@ -1,12 +1,12 @@
 
 !--------------------------------------------------------------------------------------------
 
-subroutine writemodels (nd,ntot,models,misfit,ns1,ns2,itmax,nh_max,nh,header,run)
+subroutine writemodels (nb_inverted_parameters,ntot,models,misfit,ns1,ns2,itmax,nh_max,nh,header,run)
 
 implicit none
 
-integer :: nd,ntot,ns1,ns2,itmax,nh_max,nh
-real*4 :: models (nd,*)
+integer :: nb_inverted_parameters,ntot,ns1,ns2,itmax,nh_max,nh
+real*4 :: models (nb_inverted_parameters,*)
 real*4 :: misfit (ntot)
 character*(*) :: header
 character*5 run
@@ -22,9 +22,9 @@ integer :: i,k
   enddo
 
 open (87,file=run//'/NA/NA_results.csv',status='unknown')
-write (87,'(1025a)') 'Misfit',(','//cparam(k),k=1,nd)
+write (87,'(1025a)') 'Misfit',(','//cparam(k),k=1,nb_inverted_parameters)
   do i=1,ntot
-  write (87,'(g15.9,1024(a,g15.9))') misfit(i),(',',models(k,i),k=1,nd)
+  write (87,'(g15.9,1024(a,g15.9))') misfit(i),(',',models(k,i),k=1,nb_inverted_parameters)
   enddo
 close (87)
 

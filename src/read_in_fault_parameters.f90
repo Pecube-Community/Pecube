@@ -1,7 +1,7 @@
 !----------------------------
 
-subroutine read_in_fault_parameters (fault,nfault,xlon1,xlat1,xlon2,xlat2,xl,yl,zl,timeend, &
-                                     nd,range,param,run)
+subroutine read_in_fault_parameters (fault,nfault,xlon1,xlat1,xlon2,xlat2,xl,yl,crust_thickness,timeend, &
+                                     nb_inverted_parameters,range,param,run)
 
 ! this subroutines reads the fault information from the fault_parameters.txt file
 ! and generates the necessary complementary information to be used for fault
@@ -17,17 +17,17 @@ type (parameters) p
 character*5 run
 
 double precision xn,yn,xyn,x1,y1,x2,y2,timeend
-double precision xlon1,xlat1,xlon2,xlat2,xl,yl,zl
+double precision xlon1,xlat1,xlon2,xlat2,xl,yl,crust_thickness
 double precision dx,dy,xlon,xlat,xl0,yl0 !Maxime
 character line*1024
 logical logvelo
 
 real*4 range(2,*),param(*)
-integer nd
+integer nb_inverted_parameters
 
-nd = 0
+nb_inverted_parameters = 0
 
-call read_input_file (run//'/input/Pecube.in', 0, p, nd, range, param)
+call read_input_file (run//'/input/Pecube.in', 0, p, nb_inverted_parameters, range, param)
 
 logvelo = .false.
 if (p%logarithmic_velocity.ne.0) logvelo = .true.
@@ -74,7 +74,7 @@ y2=(y2-xlat1)/(xlat2-xlat1)*yl
     do k=1,fault(i)%n
     fault(i)%x(k) = p%r(k,i)
     fault(i)%y(k) = p%s(k,i)
-    fault(i)%y(k)=fault(i)%y(k)+zl
+    fault(i)%y(k)=fault(i)%y(k)+crust_thickness
     enddo
   fault(i)%x1=x1;fault(i)%y1=y1;fault(i)%x2=x2;fault(i)%y2=y2
   endif

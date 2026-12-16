@@ -1,6 +1,6 @@
 !------------------------------------------------------------------------------|
 
-subroutine iscanfile (fnme, text, res, res_desc, ires, vocal, nd, range, par)
+subroutine iscanfile (fnme, text, res, res_desc, ires, vocal, nb_inverted_parameters, range, par)
 
 !------------------------------------------------------------------------------|
 ! subroutine to read the value of an integer parameter whose name is stored in 
@@ -11,7 +11,7 @@ subroutine iscanfile (fnme, text, res, res_desc, ires, vocal, nd, range, par)
 character*(*) fnme,text,res_desc
 integer,intent(out)::res,ires
 integer,intent(in)::vocal
-integer,intent(inout)::nd
+integer,intent(inout)::nb_inverted_parameters
 real*4,intent(inout)::range(2,1024),par(1024)
 
 character line*256,record*256,cres0*256
@@ -51,10 +51,10 @@ if (ieq/=0) then
           if (icolon.eq.0) then
           read (record(1:nrec),*,err=999) res
           else
-          nd=nd+1
-          read (record(1:icolon-1),*,err=999) range(1,nd)
-          read (record(icolon+1:nrec),*,err=999) range(2,nd)
-          res=par(nd)
+          nb_inverted_parameters=nb_inverted_parameters+1
+          read (record(1:icolon-1),*,err=999) range(1,nb_inverted_parameters)
+          read (record(icolon+1:nrec),*,err=999) range(2,nb_inverted_parameters)
+          res=par(nb_inverted_parameters)
           endif
         ires=1
         endif

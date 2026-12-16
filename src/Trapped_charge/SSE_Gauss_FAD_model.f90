@@ -3,8 +3,8 @@
 
 
 !#########################################################################################
-subroutine SSE_Gauss_FAD_model(tim, temp, nstep, age_array,ddot, D0, s, Et, sigmaEt,rhop,&
-                            imax,nnf_array, nobs, iobs)
+subroutine SSE_Gauss_FAD_model(tim, temp, nstep, age_array,ddot, D0, s, Trap_depth, sigmaEt,rhop,&
+                            imax,nnf_array, nb_observation, iobs)
 
 ! function to compute the relative trap content from a given time-temperature
 ! history (tim-temp) of length nstep, given a set of kinetic parameters 
@@ -15,7 +15,7 @@ subroutine SSE_Gauss_FAD_model(tim, temp, nstep, age_array,ddot, D0, s, Et, sigm
 
 implicit none
 
-integer nstep, nrp, nobs, iobs, ntime
+integer nstep, nrp, nb_observation, iobs, ntime
 double precision tim(nstep), temp(nstep), inv_tauth
 
 double precision, dimension(:), allocatable :: nNf, T,Df,alpha1
@@ -25,10 +25,10 @@ double precision, dimension(:,:), allocatable :: nN2, nN_temp
 double precision, dimension(:,:,:), allocatable :: nN
 double precision Temperature, rate, nN_temp3
 
-double precision Ma, ddot, D0, Et, s, sigmaEt, rhop, agemax
+double precision Ma, ddot, D0, Trap_depth, s, sigmaEt, rhop, agemax
 double precision ddot_out, s_out, rhop_out, Hs, imax
 double precision kb, magic_ratio, dt, pi, npEa, npr
-double precision nnf_array(nstep,nobs), age_array(nstep,nobs)
+double precision nnf_array(nstep,nb_observation), age_array(nstep,nb_observation)
 integer i,j,k, nEa,istep,nsub
 double precision T1, T2, time1, time2, delta_time, delta_temp, dtemp_max, max_dt
 
@@ -63,7 +63,7 @@ nEa = 100
 allocate (Ea(nEa), pEa(nEa))
 Ea =  (/((5.d0*i)/nEa, i=1,nEa)/)
 pi = 4.d0*atan(1.d0)
-pEa = exp(-0.5d0*((Ea-Et)/sigmaEt)**2)/(sigmaEt*sqrt(2.d0*pi))
+pEa = exp(-0.5d0*((Ea-Trap_depth)/sigmaEt)**2)/(sigmaEt*sqrt(2.d0*pi))
 npEa = sum(pEa)
 
 allocate (T(nstep), nNf(nstep), Df(nstep))

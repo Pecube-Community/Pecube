@@ -1,4 +1,4 @@
-      subroutine create_pecube_in (fault,nfault,nd,range,param,run,iproc)
+      subroutine create_pecube_in (fault,nfault,nb_inverted_parameters,range,param,run,iproc)
 
       use Pecube
       use DEM
@@ -18,33 +18,55 @@
       type (parameters) p
       type (faulttype) fault(nfault)
 
+      ! Grid -----------------------------------------------
       double precision,dimension(:,:),allocatable::zNZ
-      double precision,dimension(:),allocatable::z,ztemp,xz,yz,zsmooth, Zincision, amplification, NewTopo
+      double precision,dimension(:),allocatable::z,ztemp,xz,yz
+      integer nz,nx0,ny0,nskip,nx,ny,nsurf,nelem,nne,icon1,icon2,icon3,icon4
+
+      ! Topography -------------------------------------------
+      double precision,dimension(:),allocatable:: amplification, NewTopo
       double precision,dimension(:),allocatable::timek_temp2,topomag_temp2,topooffset_temp2,x_array,phase_array_temp2
       double precision,dimension(:),allocatable::timek_temp,topomag_temp,topooffset_temp,phase_array_temp
       double precision,dimension(:),allocatable::timek,topomag,topooffset,phase_array
+      double precision Final_offset,Final_amp,Final_phase,topoRef
       integer,dimension(:),allocatable::iout,index_array,iout_temp,index_array2,iout_temp2
       integer,dimension(:,:),allocatable::iconz,neighz
-      integer i,j,k,nfnme,nx0,ny0,nskip,nstep,istep,isoflag,nxiso,nyiso,nz,ij,it
-      integer nx,ny,nsurf,nelem,nne,nobsfile,iterative,interpol,icon1,icon2,icon3,icon4,nobs,nobs1,nobs2,nobs3,nobs4,nobs5,nobs6
-      integer ftlflag,mftflag,fltflag,ageflag(9),nhist,nheating
-      integer agecomput, Headward,res ! Maxime
-    integer heatprod_flag
-      double precision topoRef !Maxime
-      double precision dx,dy,ddx,ddy,xlon,xlat,tau,rhoc,rhom,young,poisson,thickness,tprevious
-      double precision crustal_thickness,diffusivity,tmax,tmsl,tlapse,heatproduction,friction
-      double precision D_heat
-      double precision xl,yl,zl,xlon1,xlat1,xlon2,xlat2,x,y,r,s
-      double precision xlonobs,xlatobs,heightobs,ageheobs,dageheobs,ageftobs,dageftobs
+      ! Used in smooth_topo subroutine
+      double precision,dimension(:),allocatable::zsmooth
+      ! Headward propagation of erosion
+      double precision,dimension(:),allocatable::Zincision
+      double precision time_incision_start, time_incision_stop, minZ, maxZ, tauH,Di,minW
+      integer Headward
+      ! End of topography -------------------------------------
+
+      integer i,j,k,nfnme,nstep,istep,ij,it
+      integer nobsfile,iterative,interpol
+      integer res ! Maxime
+      ! Heat production -----------------------------------
+      integer heat_production_flag
+      ! End of heat production -----------------------------------
+
+      ! Isostasy ----------------------------------------
+      integer isostasy_flag,nxiso,nyiso
+    ! End of isostasy -----------------------------------
+      double precision dx,dy,ddx,ddy,xlon,xlat,tau,density_crust,density_mantle,young,poisson,elastic_thickness,tprevious
+      double precision crustal_thickness,diffusivity,basal_temperature,sealevel_temperature,temperature_lapserate,heatproduction,friction
+      double precision EFOLDING_depth
+      double precision xl,yl,crust_thickness,xlon1,xlat1,xlon2,xlat2,x,y,r,s
+      double precision xlonobs,xlatobs,observed_sample_elevation
       double precision wobs1,wobs2,wobs3,wobs4,a1,b1,c1,a2,b2,c2,a3,b3,c3,surf2
-      double precision ageheZobs,dageheZobs,ageftZobs,dageftZobs,ageKarobs,dageKarobs,fmeano,dfmeano
+      
+      double precision ttpath_time(1024),ttpath_temperature(1024),errortemphist(1024)
+
+      ! Thermochronometry -----------------------------------------------------
+      integer agecomput,nb_observation_thermochronometers,nb_observation,nb_observation_tt_paths
+      integer ftlflag,mftflag,fltflag,ageflag(9),nb_tt_paths
+      double precision ageheZobs,dageheZobs,ageftZobs,dageftZobs,ageKarobs,dageKarobs,observed_mean_fissiontrack_length,observed_std_fissiontrack_dist
       double precision ageBarobs,dageBarobs,ageMarobs,dageMarobs,ageHarobs,dageHarobs
-      double precision ftdist(20)
-      double precision time_incision_start, time_incision_stop, minZ, maxZ, tauH, Di, minW
-      double precision Final_offset, Final_amp, Final_phase
+      double precision ageheobs,dageheobs,ageftobs,dageftobs
+      double precision fissiontrack_dist(20)
       real *4 grainsize
-      double precision thist(1024),temphist(1024),errortemphist(1024)
-      ! Helium thermochronometry
+      ! Helium thermochronometry ----------------------
       real *4 AUppm, AThppm,ASize ! Maxime
       real *4 D0_spec, Ea_spec
       double precision kinFTL_AHe, KinFTL_AFT !Maxime
@@ -55,20 +77,23 @@
       real *4 D0m, Eam ! Maxime
       real *4 D0h, Eah ! Maxime
       integer Alpha_Ejec_Flag, RDmodel,RDmodelz !Maxime
-      ! 4He/3He theermochronometry 
+
+      ! 4He/3He thermochronometry -----------------------------
+      integer nb_observation_he43, nb_heating
       double precision theating(1024),released(1024),dreleased(1024),agereleased(1024),dagereleased(1024),duration(1024)
       double precision size43He,age43He,dage43He
       real Uppm43, Thppm43, rmr043, rhoST !Maxime 
       ! TL/OSL thermochronometry
-      integer  OSL_Model, TL_Model, ESR_Model
-      double precision doser,d0,radius,et,logs,b,logrho,nn,dnn,eu,sigmaet,imax,a_coef, GOK_a, GOK_b
+      integer  OSL_Model, TL_Model, ESR_Model,nb_observation_tl,nb_observation_osl,nb_observation_esr
+      double precision sample_dose_rate,d0,grain_radius,trap_depth,logs,b,logrho,nn,dnn,eu,sigmaet,imax,a_coef, GOK_a, GOK_b
       character run*5,fnme*300,obsfile*300,line*1024,c5*7,PecubeFnme*10,cproc*4
-      ! General parameters
+
+      ! General parameters ----------------------------
       character*100 :: sample
       character*50 :: sampleID
 
       real*4 range(2,*),param(*),xf
-      integer nd,nc5
+      integer nb_inverted_parameters,nc5
       logical vivi,xyz !VKP
       logical saveCr !Maxime
       logical is_unix !Maxime
@@ -76,9 +101,9 @@
       ! Check Os system
       call GetOperatingSystem(is_unix)
 
-      nd = 0
+      nb_inverted_parameters = 0
      
-      call read_input_file (run//'/input/Pecube.in', 0, p, nd, range, param)
+      call read_input_file (run//'/input/Pecube.in', 0, p, nb_inverted_parameters, range, param)
       
       p%run_name = run
 
@@ -234,20 +259,20 @@
         enddo
 
 ! isostasy flag (0 no isostasy, 1 isostasy on)
-! rhoc and rhom are the densities for the crust and mantle, respectively (in kg/m3)
+! density_crust and density_mantle are the densities for the crust and mantle, respectively (in kg/m3)
 ! these values are used in the isostatic calculations
 ! young is the elastic plate young modulus (in Pa)
 ! poisson is poisson's ratio (dimensionless)
-! thickness is the elastic thickness of the plate (in km)
+! elastic_thickness is the elastic thickness of the plate (in km)
 ! nxiso and nyiso are the resolutions in the x- and y-directions of the grid on
 ! which the isostatic (flexural) calculations are performed (including the FFT)
 ! note that these numbers must be powers of two.
-      isoflag = p%isostasy
-      rhoc = p%rho_crust
-      rhom = p%rho_asthenosphere
+      isostasy_flag = p%isostasy
+      density_crust = p%rho_crust
+      density_mantle = p%rho_asthenosphere
       young = p%young_modulus
       poisson = p%poisson_ratio
-      thickness = p%EET
+      elastic_thickness = p%EET
       nxiso = p%nx_isostasy
       nyiso = p%ny_isostasy
 
@@ -255,20 +280,20 @@
 ! temperature is assumed to be constant) (in km)
 ! nz is the number of points in the z-direction
 ! diffusivity is the heat diffusivity (in km2/Myr)
-! tmax is the basal temperature (in C)
-! tmsl is the temperature at the top of the model (at z=0)
-! tlapse is the lapse rate (or change of temperature with height in the atmosphere)
+! basal_temperature is the basal temperature (in C)
+! sealevel_temperature is the temperature at sea-level (at z=0) input by the user (used for surface temperature)
+! temperature_lapserate is the lapse rate (or change of temperature with height in the atmosphere)
 ! (in C/km)
 ! heatproduction is the rate of heat production (in C/Myr)
       crustal_thickness = p%thickness
       nz = p%nz
       diffusivity = p%thermal_diffusivity
-      tmax = p%basal_temperature
-      tmsl = p%sea_level_temperature
-      tlapse = p%lapse_rate
+      basal_temperature = p%basal_temperature
+      sealevel_temperature = p%sea_level_temperature
+      temperature_lapserate = p%lapse_rate
       heatproduction = p%heat_production
-      heatprod_flag = p%heatprod_flag
-      D_heat = p%D_heat
+      heat_production_flag = p%heat_production_flag
+      EFOLDING_depth = p%EFOLDING_depth
 
       crustal_thickness=crustal_thickness*1.d3
 
@@ -483,13 +508,13 @@ endif !VKP
 
         xl=dx*(nx0-1)*111.11*cos((xlat+dy*ny0/2.)*3.141592654/180.)
         yl=dy*(ny0-1)*111.11
-        zl=crustal_thickness/1.e3
-        z=z/crustal_thickness*zl
+        crust_thickness=crustal_thickness/1.e3
+        z=z/crustal_thickness*crust_thickness
         ztemp = z
       else
 
-        zl=crustal_thickness/1.e3
-        z=z/crustal_thickness*zl
+        crust_thickness=crustal_thickness/1.e3
+        z=z/crustal_thickness*crust_thickness
 
         xl=(xlon2-xlon1)*111.11*cos((xlat+(xlat2-xlat1)/2.)*3.141592654/180.)
         yl=(xlat2-xlat1)*111.11
@@ -497,8 +522,8 @@ endif !VKP
       endif
 
 ! reads in fault definitions
-      call read_in_fault_parameters (fault,nfault,xlon1,xlat1,xlon2,xlat2,xl,yl,zl,timek(nstep+1), &
-                                     nd,range,param,run)
+      call read_in_fault_parameters (fault,nfault,xlon1,xlat1,xlon2,xlat2,xl,yl,crust_thickness,timek(nstep+1), &
+                                     nb_inverted_parameters,range,param,run)
 
       open (7,status='scratch')
 
@@ -522,14 +547,14 @@ endif !VKP
       !Start to write in the file
       write (7,'(a)') run
       if (vivi) then !VKP
-          write (7,*) nne,-nsurf,nz,nelem,zl,diffusivity,heatproduction,friction,heatprod_flag !VKP
+          write (7,*) nne,-nsurf,nz,nelem,crust_thickness,diffusivity,heatproduction,friction,heat_production_flag !VKP
       else !VKP
-          write (7,*) nne,nsurf,nz,nelem,zl,diffusivity,heatproduction,friction,heatprod_flag
+          write (7,*) nne,nsurf,nz,nelem,crust_thickness,diffusivity,heatproduction,friction,heat_production_flag
       endif !VKP
-      write (7,*) tmax,tmsl,tlapse,nstep,ilog,iterative,interpol,tprevious,ftlflag,mftflag,fltflag,D_heat
-      write (7,*) isoflag,tau,rhoc,rhom
+      write (7,*) basal_temperature,sealevel_temperature,temperature_lapserate,nstep,ilog,iterative,interpol,tprevious,ftlflag,mftflag,fltflag,EFOLDING_depth
+      write (7,*) isostasy_flag,tau,density_crust,density_mantle
       write (7,*) nx,ny,nxiso,nyiso
-      write (7,*) ddx,ddy,young,poisson,thickness*1.d3
+      write (7,*) ddx,ddy,young,poisson,elastic_thickness*1.d3
       write (7,*) xlon1,xlon2,xlat1,xlat2
 
       if (nx0.gt.0) then
@@ -726,12 +751,12 @@ endif !VKP
 ! observations
 
       if (obsfile(1:nobsfile).eq.'Nil') then
-        nobs=0
-        write (7,*) nobs,0,0,0,0,0
+        nb_observation=0
+        write (7,*) nb_observation,0,0,0,0,0
       else
         ! Read the observed files
         call read_data_folder (run//'/data/'//obsfile(1:nobsfile), p%echo_input_file, p%lon0, p%lon0+(nx-1)*dx*nskip,&
-        p%lat0, p%lat0+(ny-1)*dy*nskip, iproc, nd, nobs1, nobs2, nobs3, nobs4, nobs5, nobs6) !Maxime - changed xlon1,xlon2,xlat1,xlat2 into p%**
+        p%lat0, p%lat0+(ny-1)*dy*nskip, iproc, nb_inverted_parameters, nb_observation_thermochronometers, nb_observation_tt_paths, nb_observation_he43, nb_observation_tl, nb_observation_osl, nb_observation_esr) !Maxime - changed xlon1,xlon2,xlat1,xlat2 into p%**
     
         if (nx0.lt.0) then
           allocate (neighz(3,nelem))
@@ -747,19 +772,19 @@ endif !VKP
       open (8,file=run//'/data/'//obsfile(1:nobsfile)//cproc//'.txt',status='old')
       open (112,file=run//'/data/'//obsfile(1:nobsfile)//cproc//'samples.txt',status='old') ! Maxime
 
-      if (p%save_PTT_paths.ne.0) nobs1 = -nobs1
-        write (7,*) nobs1,nobs2,nobs3,nobs4,nobs5,nobs6
-      if (nobs1.lt.0) nobs1=-nobs1
+      if (p%save_PTT_paths.ne.0) nb_observation_thermochronometers = -nb_observation_thermochronometers
+        write (7,*) nb_observation_thermochronometers,nb_observation_tt_paths,nb_observation_he43,nb_observation_tl,nb_observation_osl,nb_observation_esr
+      if (nb_observation_thermochronometers.lt.0) nb_observation_thermochronometers=-nb_observation_thermochronometers
       
       ! ! Print number of conventional ages observed
-      ! if (nd.eq.0.and.iproc.eq.0) print*,'Number of Observations:',nobs1+nobs2+nobs3+nobs4+nobs5+nobs6
+      ! if (nb_inverted_parameters.eq.0.and.iproc.eq.0) print*,'Number of Observations:',nb_observation_thermochronometers+nb_observation_tt_paths+nb_observation_he43+nb_observation_tl+nb_observation_osl+nb_observation_esr
 
-      do i=1,nobs1
-        read (8,*) xlonobs,xlatobs,heightobs,ageheobs,dageheobs,ageftobs,dageftobs, &
+      do i=1,nb_observation_thermochronometers
+        read (8,*) xlonobs,xlatobs,observed_sample_elevation,ageheobs,dageheobs,ageftobs,dageftobs, &
                    ageheZobs,dageheZobs,ageftZobs,dageftZobs,ageKarobs,dageKarobs, &
                    ageBarobs,dageBarobs,ageMarobs,dageMarobs,ageHarobs,dageHarobs, &
-                   ftdist,grainsize,ASize,AUppm,AThppm,kinFTL_AFT,kinFTL_AHe,ZUppm,ZThppm,ZSize,fmeano,&
-                            dfmeano!Maxime (Uppm,Thppm,rmr0)
+                   fissiontrack_dist,grainsize,ASize,AUppm,AThppm,kinFTL_AFT,kinFTL_AHe,ZUppm,ZThppm,ZSize,observed_mean_fissiontrack_length,&
+                            observed_std_fissiontrack_dist!Maxime (Uppm,Thppm,rmr0)
 
         if (nx0.gt.0) then
             !Ensure xlonobs is correct relative to xlon - Maxime
@@ -804,14 +829,14 @@ endif !VKP
         write (7,*) sampleID,xlonobs,xlatobs,ageheobs,dageheobs,ageftobs,dageftobs, &
                     ageheZobs,dageheZobs,ageftZobs,dageftZobs,ageKarobs,dageKarobs, &
                     ageBarobs,dageBarobs,ageMarobs,dageMarobs,ageHarobs,dageHarobs, &
-                    ftdist,heightobs,fmeano,dfmeano,grainsize,ieobs,wobs1,wobs2,wobs3,wobs4,ASize,AUppm,AThppm,& 
+                    fissiontrack_dist,observed_sample_elevation,observed_mean_fissiontrack_length,observed_std_fissiontrack_dist,grainsize,ieobs,wobs1,wobs2,wobs3,wobs4,ASize,AUppm,AThppm,& 
                     kinFTL_AFT,kinFTL_AHe,ZUppm,ZThppm,ZSize !Maxime
         enddo
         close (112)
 ! cooling curves
-        do i=1,nobs2
-        read (8,*) xlonobs,xlatobs,heightobs,nhist, &
-                   (thist(j),temphist(j),errortemphist(j),j=1,nhist)
+        do i=1,nb_observation_tt_paths
+        read (8,*) xlonobs,xlatobs,observed_sample_elevation,nb_tt_paths, &
+                   (ttpath_time(j),ttpath_temperature(j),errortemphist(j),j=1,nb_tt_paths)
         if (nx0.gt.0) then
         !Ensure xlonobs is correct relative to xlon - Maxime
         if (fnme(1:nfnme).ne.'Nil'.and.fnme(1:nfnme).ne.'Topo30') then
@@ -852,15 +877,15 @@ endif !VKP
         wobs3=(a3+b3*xlonobs+c3*xlatobs)/surf2
         wobs4=0.
         endif
-        write (7,*) xlonobs,xlatobs,nhist,(thist(j),temphist(j),errortemphist(j),j=1,nhist), &
-                    heightobs,ieobs,wobs1,wobs2,wobs3,wobs4
+        write (7,*) xlonobs,xlatobs,nb_tt_paths,(ttpath_time(j),ttpath_temperature(j),errortemphist(j),j=1,nb_tt_paths), &
+                    observed_sample_elevation,ieobs,wobs1,wobs2,wobs3,wobs4
         enddo
         
 ! 4-3He data
-        do i=1,nobs3
-        read (8,*) sample,xlonobs,xlatobs,heightobs,size43He,age43He,dage43He,nheating, &
+        do i=1,nb_observation_he43
+        read (8,*) sample,xlonobs,xlatobs,observed_sample_elevation,size43He,age43He,dage43He,nb_heating, &
                    Uppm43,Thppm43,rmr043,(theating(j),duration(j),released(j),dreleased(j), &
-                    agereleased(j),dagereleased(j),j=1,nheating) !Maxime added Uppm43 and Thppm43
+                    agereleased(j),dagereleased(j),j=1,nb_heating) !Maxime added Uppm43 and Thppm43
         if (nx0.gt.0) then
         !Ensure xlonobs is correct relative to xlon - Maxime
         if (fnme(1:nfnme).ne.'Nil'.and.fnme(1:nfnme).ne.'Topo30') then
@@ -903,15 +928,15 @@ endif !VKP
         endif
         dreleased=max(0.01d0,dreleased)
         dagereleased=max(0.1d0,dagereleased)
-        write (7,*) sample,xlonobs,xlatobs,size43He,age43He,dage43He,nheating, &
+        write (7,*) sample,xlonobs,xlatobs,size43He,age43He,dage43He,nb_heating, &
                    Uppm43,Thppm43,rmr043,(theating(j),duration(j),released(j),dreleased(j), &
-                    agereleased(j),dagereleased(j),j=1,nheating), &
-                    heightobs,ieobs,wobs1,wobs2,wobs3,wobs4 !Maxime added Uppm43, Thppm43
+                    agereleased(j),dagereleased(j),j=1,nb_heating), &
+                    observed_sample_elevation,ieobs,wobs1,wobs2,wobs3,wobs4 !Maxime added Uppm43, Thppm43
         enddo
         
 ! TSL data
-        do i=1,nobs4
-        read (8,*) sampleID,xlonobs,xlatobs,heightobs,doser,d0,radius,et,logs,b,logrho,nn,dnn
+        do i=1,nb_observation_tl
+        read (8,*) sampleID,xlonobs,xlatobs,observed_sample_elevation,sample_dose_rate,d0,grain_radius,trap_depth,logs,b,logrho,nn,dnn
         if (nx0.gt.0) then
         !Ensure xlonobs is correct relative to xlon - Maxime
         if (fnme(1:nfnme).ne.'Nil'.and.fnme(1:nfnme).ne.'Topo30') then
@@ -955,13 +980,13 @@ endif !VKP
         dreleased=max(0.01d0,dreleased)
         dagereleased=max(0.1d0,dagereleased)
         write (7,*) sampleID,xlonobs,xlatobs, &
-          doser,d0,radius,et,logs,b,logrho,nn,dnn, &
-          heightobs,ieobs,wobs1,wobs2,wobs3,wobs4
+          sample_dose_rate,d0,grain_radius,trap_depth,logs,b,logrho,nn,dnn, &
+          observed_sample_elevation,ieobs,wobs1,wobs2,wobs3,wobs4
         enddo
         
 ! OSL data
-        do i=1,nobs5
-          read (8,*) sampleID,xlonobs,xlatobs,heightobs,doser,d0,et,logs,logrho,eu,nn,dnn,a_coef,imax
+        do i=1,nb_observation_osl
+          read (8,*) sampleID,xlonobs,xlatobs,observed_sample_elevation,sample_dose_rate,d0,trap_depth,logs,logrho,eu,nn,dnn,a_coef,imax
           if (nx0.gt.0) then
           i1=int((xlonobs-xlon)/(dx*nskip))+1 !VKP
           if (i1.eq.nx) i1=nx-1
@@ -998,13 +1023,13 @@ endif !VKP
           dreleased=max(0.01d0,dreleased)
           dagereleased=max(0.1d0,dagereleased)
           write (7,*) sampleID,xlonobs,xlatobs, &
-            doser,d0,et,logs,logrho,eu,nn,dnn,a_coef,imax, &
-            heightobs,ieobs,wobs1,wobs2,wobs3,wobs4
+            sample_dose_rate,d0,trap_depth,logs,logrho,eu,nn,dnn,a_coef,imax, &
+            observed_sample_elevation,ieobs,wobs1,wobs2,wobs3,wobs4
           enddo
         
 ! ESR data
-          do i=1,nobs6
-            read (8,*) sampleID,xlonobs,xlatobs,heightobs,doser,d0,logs,et,sigmaet,nn,dnn,GOK_a,GOK_b,imax
+          do i=1,nb_observation_esr
+            read (8,*) sampleID,xlonobs,xlatobs,observed_sample_elevation,sample_dose_rate,d0,logs,trap_depth,sigmaet,nn,dnn,GOK_a,GOK_b,imax
             if (nx0.gt.0) then
             i1=int((xlonobs-xlon)/(dx*nskip))+1 !VKP
             if (i1.eq.nx) i1=nx-1
@@ -1041,8 +1066,8 @@ endif !VKP
             dreleased=max(0.01d0,dreleased)
             dagereleased=max(0.1d0,dagereleased)
             write (7,*) sampleID,xlonobs,xlatobs, &
-              doser,d0,logs,et,sigmaet,nn,dnn,GOK_a,GOK_b,imax, &
-              heightobs,ieobs,wobs1,wobs2,wobs3,wobs4
+              sample_dose_rate,d0,logs,trap_depth,sigmaet,nn,dnn,GOK_a,GOK_b,imax, &
+              observed_sample_elevation,ieobs,wobs1,wobs2,wobs3,wobs4
             enddo
       close (8)
 

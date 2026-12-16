@@ -80,7 +80,7 @@ real,dimension(:),allocatable::rho_red
 double precision, dimension(:), allocatable:: dtf
 double precision,dimension(:),allocatable::time_interp,temp_interp
 ! AFT
-double precision oldest_age,final_age, fmeanp,dfmeanp,Init_FTL_value
+double precision oldest_age,final_age, predicted_mean_fissiontrack_length,predicted_std_fissiontrack_dist,Init_FTL_value
 double precision fdist(200)
 integer Init_FTL_Model, kinFTLID
 double precision ts, rhoST
@@ -565,21 +565,21 @@ do ks=1,nsamples !loop through samples
             enddo
           
             final_age = 0.0
-            fmeanp = 0.0
-            dfmeanp = 0.0
+            predicted_mean_fissiontrack_length = 0.0
+            predicted_std_fissiontrack_dist = 0.0
             oldest_age  = 0.0
             
             if (KINAFT(kg).ne.-9999) then
                 call ketch_main(ntime,ztime_real,ztemp_real,AnnModel,rhoST,Init_FTL_Model,KINAFT(kg),&
-                kinFTLID,Init_FTL_value,final_age,oldest_age,fmeanp,dfmeanp,fdist)
+                kinFTLID,Init_FTL_value,final_age,oldest_age,predicted_mean_fissiontrack_length,predicted_std_fissiontrack_dist,fdist)
 
                 if (final_age.le.1e-4) then
                     final_age = 1e-4
                 endif
         
                 ageAFT_array(:,cnt+1)=real(final_age,4)
-                MFTL_array(:,cnt+1) = fmeanp
-                DMFTL_array(:,cnt+1) = dfmeanp
+                MFTL_array(:,cnt+1) = predicted_mean_fissiontrack_length
+                DMFTL_array(:,cnt+1) = predicted_std_fissiontrack_dist
             endif
             ! call FissionTrackAge(ztime_double,ztemp_double,ntime,rho_red,dummyReal,0,rhoST,FTLKIN(GrainCounter))
             ! do rr=2,ntime !See Ketcham (2005)

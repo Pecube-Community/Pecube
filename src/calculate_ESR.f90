@@ -18,7 +18,7 @@
       double precision ESR_doser,ESR_D0,ESR_s,ESR_Et,ESR_sigmaEt,params(6),res
       double precision ESR_a, ESR_b, ESR_logrho, ESR_Lmax
       integer aftmodel
-      integer iproc,nd
+      integer iproc,nb_inverted_parameters
 
       external Luminescence
       double precision nnf_array(nrec,1), ageESR_array(nrec,1)
@@ -30,7 +30,7 @@
       ageESR = 0.
 
         do i=1,nsurf
-        if (iproc.eq.0.and.nd.eq.0) call screen_counter (i,nsurf,0)
+        if (iproc.eq.0.and.nb_inverted_parameters.eq.0) call screen_counter (i,nsurf,0)
         ij=(i-1)*nz+1
             do irec=1,nrec
             read (100+istep,rec=irec) ztime(irec),(zjunk,k=1,i-1),ztemp(irec), &
@@ -64,7 +64,7 @@
         enddo
         ! print *, 'Age ESR = ', ageESR
 
-      if (iproc.eq.0.and.nd.eq.0) print*,''
+      if (iproc.eq.0.and.nb_inverted_parameters.eq.0) print*,''
 
       deallocate (ztime,ztime_3,ztemp,ztemp_3,depth)
 

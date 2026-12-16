@@ -1,7 +1,7 @@
 
 !----------------------------
 
-subroutine read_data_files_for_TSL (folder, cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs, is_unix)
+subroutine read_data_files_for_TSL (folder, cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation, is_unix)
 
 ! this subroutine finds and reads the TSL data from all files contained in folder
 ! and writes it to unit 111 (the data input file for Pecube)
@@ -12,13 +12,13 @@ implicit none
 
 double precision, intent(in) :: xlon1, xlon2, xlat1, xlat2
 character*(*) :: folder
-integer, intent(in) :: nd
+integer, intent(in) :: nb_inverted_parameters
 character(len=1024) :: fnme
 integer :: isample
 
-integer :: nobs
+integer :: nb_observation
 
-double precision :: lat, lon, height, doser, d0, a, et, logs, b, logrho, nn
+double precision :: lat, lon, height, sample_dose_rate, d0, a, trap_depth, logs, b, logrho, nn
 double precision :: dnn
 
 integer :: i,j
@@ -33,13 +33,13 @@ character*128 tagSample
 
 ! first count the number of thermal histories in all files
 
-nobs = 0
+nb_observation = 0
 
 tagSample = 'SAMPLETL'
 tag0(1)='LON'
 tag0(2)='LAT'
 tag0(3)='HEIGHT'
-tag0(4)='DOSER'
+tag0(4)='SAMPLE_DOSE_RATE'
 tag0(5)='D0'
 tag0(6)='ATL'
 tag0(7)='ET'
@@ -69,14 +69,14 @@ do
     if (abs(sample_values(6,isample)+9999).gt.tiny(0.d0)) then
       do j = 1,12
         if (abs(sample_values(j,isample)+9999).lt.tiny(0.d0) .and. j.ne.3) then
-          if (nd.eq.0) print*,'TLSSample ',trim(sample_names(isample)),' needs the ',trim(tag0(j)),' field'
+          if (nb_inverted_parameters.eq.0) print*,'TLSSample ',trim(sample_names(isample)),' needs the ',trim(tag0(j)),' field'
           stop
         endif
       enddo
       lon = sample_values(1,isample)
       lat = sample_values(2,isample)
       if ((lon - xlon1)*(lon - xlon2).le.0.d0 .and. (lat - xlat1)*(lat - xlat2).le.0.d0) &
-        nobs = nobs + 1
+        nb_observation = nb_observation + 1
     endif
   enddo
 enddo
@@ -84,9 +84,9 @@ enddo
 995 close (8)
 996 continue
 
-if (nd.eq.0) print*,'Number of TL Ages Data:', nobs
+if (nb_inverted_parameters.eq.0) print*,'Number of TL Ages Data:', nb_observation
 
-if (nobs.eq.0) return
+if (nb_observation.eq.0) return
 
 open (111, file = folder//cproc//'.txt', access = 'append')
 
@@ -116,17 +116,17 @@ do
     lat = sample_values(2,isample)
     height = sample_values(3,isample)
     if (abs(height+9999.).lt.tiny(height)) height = 0
-    doser = sample_values(4,isample)
+    sample_dose_rate = sample_values(4,isample)
     d0 = sample_values(5,isample)
     a = sample_values(6,isample)
-    et = sample_values(7,isample)
+    trap_depth = sample_values(7,isample)
     logs = sample_values(8,isample)
     b = sample_values(9,isample)
     logrho = sample_values(10,isample)
     nn = sample_values(11,isample)
     dnn = sample_values(12,isample)
     if ((lon - xlon1)*(lon - xlon2).le.0.d0 .and. (lat - xlat1)*(lat - xlat2).le.0.d0) &
-      write (111,*) trim(sample_names(isample)),lon,lat,height,doser,d0,a,et,logs,b,logrho,nn,dnn
+      write (111,*) trim(sample_names(isample)),lon,lat,height,sample_dose_rate,d0,a,trap_depth,logs,b,logrho,nn,dnn
     endif
   enddo
 enddo

@@ -1,7 +1,7 @@
 
 !----------------------------
 
-subroutine read_data_files_for_thermal_histories (folder, cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs, is_unix)
+subroutine read_data_files_for_thermal_histories (folder, cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation, is_unix)
 
 ! this subroutine finds and reads the thermal histories from all files contained in folder
 ! and writes it to unit 111 (the data input file for Pecube)
@@ -12,11 +12,11 @@ implicit none
 
 double precision, intent(in) :: xlon1, xlon2, xlat1, xlat2
 character*(*) :: folder
-integer, intent(in) :: nd
+integer, intent(in) :: nb_inverted_parameters
 character(len=1024) :: fnme
 integer :: itemph, jtemph, isample, jsample, itimeh, jtimeh, idtemph, jdtemph
 integer :: ilat, jlat, ilon, jlon, iheight, jheight
-integer :: nobs, nhist
+integer :: nb_observation, nb_tt_paths
 character*100 :: sample, field
 double precision :: lat, lon, height, timeh(10000), temph(10000), dtemph(10000)
 integer :: i
@@ -26,7 +26,7 @@ logical is_unix
 
 ! first count the number of thermal histories in all files
 
-nobs = 0
+nb_observation = 0
 
 open (8, file='tmp/data_lst'//cproc//'.txt', status='old', err=996)
 
@@ -66,7 +66,7 @@ open (8, file='tmp/data_lst'//cproc//'.txt', status='old', err=996)
         field = read_string(9, ilon, jsample)
         read(field,*) lon
 !        if (lon.lt.0.d0) lon = lon + 360.d0
-        if ((lon - xlon1)*(lon - xlon2).le.0.d0 .and. (lat - xlat1)*(lat - xlat2).le.0.d0) nobs = nobs + 1
+        if ((lon - xlon1)*(lon - xlon2).le.0.d0 .and. (lat - xlat1)*(lat - xlat2).le.0.d0) nb_observation = nb_observation + 1
         endif
         enddo
       endif
@@ -78,9 +78,9 @@ open (8, file='tmp/data_lst'//cproc//'.txt', status='old', err=996)
 995 close (8)
 996 continue
 
-if (nd.eq.0) print*,'Number of Thermal Histories:',nobs
+if (nb_inverted_parameters.eq.0) print*,'Number of Thermal Histories:',nb_observation
 
-if (nobs.eq.0) return
+if (nb_observation.eq.0) return
 
 open (111, file = folder//cproc//'.txt', access = 'append')
 
@@ -128,16 +128,16 @@ open (8, file='tmp/data_lst'//cproc//'.txt', status='old', err=994)
 
       if (isample.ne.0) then
       sample=''
-      nhist=0
+      nb_tt_paths=0
 
         do while (trim(sample).ne.'NotFound')
         jsample = jsample + 1
         sample = read_string(9, isample, jsample)
 
           if (sample.ne.'') then
-            if (nhist.ne.0) then
+            if (nb_tt_paths.ne.0) then
             if ((lon - xlon1)*(lon - xlon2).le.0.d0 .and. (lat - xlat1)*(lat - xlat2).le.0.d0) &
-              write (111,*) lon,lat,height,nhist,(timeh(i),temph(i),dtemph(i),i=1,nhist)
+              write (111,*) lon,lat,height,nb_tt_paths,(timeh(i),temph(i),dtemph(i),i=1,nb_tt_paths)
             endif
             if (sample.ne.'NotFound') then
             call find_string (9, 'LAT', ilat, jlat)
@@ -161,22 +161,22 @@ open (8, file='tmp/data_lst'//cproc//'.txt', status='old', err=994)
               field = read_string(9, iheight, jsample)
               read(field,*) height
               endif
-            nhist = 0
+            nb_tt_paths = 0
             endif
           endif
 
         field = read_string(9, itimeh, jsample)
           if (field.ne.''.and.field.ne.'NotFound') then
-          nhist = nhist + 1
+          nb_tt_paths = nb_tt_paths + 1
           field = read_string(9, itimeh, jsample)
-          read (field,*,err=999) timeh(nhist)
+          read (field,*,err=999) timeh(nb_tt_paths)
           field = read_string(9, itemph, jsample)
-          read (field,*,err=998) temph(nhist)
+          read (field,*,err=998) temph(nb_tt_paths)
             if (idtemph.ne.0) then
             field = read_string(9, idtemph, jsample)
-            read (field,*,err=997) dtemph(nhist)
+            read (field,*,err=997) dtemph(nb_tt_paths)
             else
-            dtemph(nhist) = temph(nhist)*0.1d0
+            dtemph(nb_tt_paths) = temph(nb_tt_paths)*0.1d0
             endif
           endif
 

@@ -2,7 +2,7 @@
 
 !------------------------------------------------------------------------------|
 
-subroutine cscanfile (fnme, text, res, res_desc, ires, vocal, nd, range, par)
+subroutine cscanfile (fnme, text, res, res_desc, ires, vocal, nb_inverted_parameters, range, par)
 
 !------------------------------------------------------------------------------|
 ! subroutine to read the value of a character string parameter whose name 
@@ -13,7 +13,7 @@ subroutine cscanfile (fnme, text, res, res_desc, ires, vocal, nd, range, par)
       
 character*(*) fnme,text,res,res_desc
 integer ires,vocal
-integer,intent(inout)::nd
+integer,intent(inout)::nb_inverted_parameters
 real*4,intent(inout)::range(2,1024),par(1024)
 
 character line*256,record*256,cres0*256

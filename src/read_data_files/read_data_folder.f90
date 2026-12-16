@@ -1,8 +1,8 @@
 
 !----------------------------
 
-subroutine read_data_folder ( folder, echo, xlon1, xlon2, xlat1, xlat2, iproc, nd, &
-                              nobs1, nobs2, nobs3, nobs4, nobs5, nobs6)                                          
+subroutine read_data_folder ( folder, echo, xlon1, xlon2, xlat1, xlat2, iproc, nb_inverted_parameters, &
+                              nb_observation_thermochronometers, nb_observation_tt_paths, nb_observation_he43, nb_observation_tl, nb_observation_osl, nb_observation_esr)                                          
 
 ! subroutines goes throuh the files in forlder "folder" and attempts to read the data in each of them
 ! This subroutines is called in 'create_pecube_in.f90'
@@ -14,7 +14,7 @@ implicit none
 character(len=*), intent(in) :: folder
 integer, intent(in) :: echo 
 double precision, intent(in) :: xlon1, xlon2, xlat1, xlat2
-integer, intent(in) :: iproc, nd
+integer, intent(in) :: iproc, nb_inverted_parameters
 
 character(len=1024) :: fnme
 logical french, is_unix
@@ -27,11 +27,11 @@ double precision, dimension(:,:), allocatable :: obs
 character*6, dimension(:), allocatable :: field_name
 character*4 :: cproc
 
-integer nobs1, nobs2, nobs3, nobs4,nobs5,nobs6      
+integer nb_observation_thermochronometers, nb_observation_tt_paths, nb_observation_he43, nb_observation_tl,nb_observation_osl,nb_observation_esr      
 
-if (nd.eq.0 .and. echo.gt.0) print*,'---------------------------------------------------------------------------------'                       
-if (nd.eq.0 .and. echo.gt.0) print*,'-----------------------------Reading data----------------------------------------'
-if (nd.eq.0 .and. echo.gt.0) print*,'---------------------------------------------------------------------------------'
+if (nb_inverted_parameters.eq.0 .and. echo.gt.0) print*,'---------------------------------------------------------------------------------'                       
+if (nb_inverted_parameters.eq.0 .and. echo.gt.0) print*,'-----------------------------Reading data----------------------------------------'
+if (nb_inverted_parameters.eq.0 .and. echo.gt.0) print*,'---------------------------------------------------------------------------------'
                                                                                                
 nfield = 50
 allocate (field_name(nfield))
@@ -54,7 +54,7 @@ call GetOperatingSystem(is_unix)
 if (is_unix) then
     call system ('mkdir -p tmp')
     call system ('ls '//folder//' > tmp/data_lst'//cproc//'.txt')
-    if (nd.eq.0) then
+    if (nb_inverted_parameters.eq.0) then
       print*,'Reading data from folder: ',folder
     endif
 else
@@ -70,7 +70,7 @@ else
     end do
     folder2 = trim(folder2)
     call system('dir /b ' // folder2 // ' > tmp\data_lst' // cproc // '.txt')
-    if (nd.eq.0) then
+    if (nb_inverted_parameters.eq.0) then
       print*,'Reading data from folder: ',folder2
     endif
 endif
@@ -158,20 +158,20 @@ if (is_unix) then
       write (112,*) sample(i)
       enddo
     close (112)
-    nobs1 = nsample            
+    nb_observation_thermochronometers = nsample            
 
-    if (nd.eq.0.and.iproc.eq.0 .and. echo.ge.0) print*,'Number of Samples:',nsample
+    if (nb_inverted_parameters.eq.0.and.iproc.eq.0 .and. echo.ge.0) print*,'Number of Samples:',nsample
 
     ! now scans folder for thermal histories
-    call read_data_files_for_thermal_histories (folder,cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs2, is_unix)
+    call read_data_files_for_thermal_histories (folder,cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation_tt_paths, is_unix)
     ! now scans folder for thermal histories
-    call read_data_files_for_43He (folder,cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs3, is_unix)
+    call read_data_files_for_43He (folder,cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation_he43, is_unix)
     ! now scans for TSL data
-    call read_data_files_for_TSL (folder,cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs4, is_unix)
+    call read_data_files_for_TSL (folder,cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation_tl, is_unix)
     ! now scans for OSL data
-    call read_data_files_for_OSL (folder,cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs5, is_unix)
+    call read_data_files_for_OSL (folder,cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation_osl, is_unix)
     ! now scans for ESR data
-    call read_data_files_for_ESR (folder,cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs6, is_unix) 
+    call read_data_files_for_ESR (folder,cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation_esr, is_unix) 
     
 else
     call CheckFileExistence(trim(folder2)//cproc//'.txt')
@@ -189,25 +189,25 @@ else
       write (112,*) sample(i)
       enddo
     close (112)
-    nobs1 = nsample            
+    nb_observation_thermochronometers = nsample            
 
-    if (nd.eq.0.and.iproc.eq.0 .and. echo.ge.0) print*,'Number of Samples:',nsample
+    if (nb_inverted_parameters.eq.0.and.iproc.eq.0 .and. echo.ge.0) print*,'Number of Samples:',nsample
 
     ! now scans folder for thermal histories
-    call read_data_files_for_thermal_histories (trim(folder2),cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs2, is_unix)
+    call read_data_files_for_thermal_histories (trim(folder2),cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation_tt_paths, is_unix)
     ! now scans folder for thermal histories
-    call read_data_files_for_43He (trim(folder2),cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs3, is_unix)
+    call read_data_files_for_43He (trim(folder2),cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation_he43, is_unix)
     ! now scans for TSL data
-    call read_data_files_for_TSL (trim(folder2),cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs4, is_unix)
+    call read_data_files_for_TSL (trim(folder2),cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation_tl, is_unix)
     ! now scans for OSL data
-    call read_data_files_for_OSL (trim(folder2),cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs5, is_unix)
+    call read_data_files_for_OSL (trim(folder2),cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation_osl, is_unix)
     ! now scans for ESR data
-    call read_data_files_for_ESR (trim(folder2),cproc, xlon1, xlon2, xlat1, xlat2, nd, nobs6, is_unix)  
+    call read_data_files_for_ESR (trim(folder2),cproc, xlon1, xlon2, xlat1, xlat2, nb_inverted_parameters, nb_observation_esr, is_unix)  
 endif
                                                                           
 deallocate (sample, field_name)
 
-if (nd.eq.0 .and. echo.gt.0) then
+if (nb_inverted_parameters.eq.0 .and. echo.gt.0) then
 print*,'---------------------------------------------------------------------------------'
 endif
 

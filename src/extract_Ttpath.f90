@@ -1,5 +1,5 @@
-      subroutine extract_ttpath (nrec,nsurf,nz,istep,thist,temphist, &
-                                 iproc,nd)
+      subroutine extract_ttpath (nrec,nsurf,nz,istep,ttpath_time,ttpath_temperature, &
+                                 iproc,nb_inverted_parameters)
 !__________________________________________________________________________
 !This file has been changed to use ketcham program. 
 !original version is found in calculate_ages_old.f90 in this same folder
@@ -9,9 +9,9 @@
       implicit none
 
       integer nsurf,nrec,nz,istep,i,ij,irec,k
-      double precision thist(nrec,nsurf),temphist(nrec,nsurf)
+      double precision ttpath_time(nrec,nsurf),ttpath_temperature(nrec,nsurf)
       real*4 zjunk,timenow,t1,t2
-      integer iproc,nd
+      integer iproc,nb_inverted_parameters
       double precision rat,depth
 
         do i=1,nsurf
@@ -20,14 +20,14 @@
             read (100+istep,rec=irec) t1,(zjunk,k=1,i-1),t2, &
                                     (zjunk,k=i+1,nsurf), &
                                     (zjunk,k=1,i-1),zjunk
-            thist(irec,i)=t1
-            temphist(irec,i)=t2
+            ttpath_time(irec,i)=t1
+            ttpath_temperature(irec,i)=t2
             enddo
-        timenow=thist(nrec,i)
-        thist=thist-timenow
+        timenow=ttpath_time(nrec,i)
+        ttpath_time=ttpath_time-timenow
         enddo
 
-      if (iproc.eq.0.and.nd.eq.0) print*,''
+      if (iproc.eq.0.and.nb_inverted_parameters.eq.0) print*,''
 
       return
       end

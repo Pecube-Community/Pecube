@@ -1,5 +1,5 @@
-subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age7,age8, &
-                ftdist,fmean,dfmean,tprevious,ftlflag,ageflag,iproc,nd,saveTt,grainsize,&
+subroutine calculate_ages (nrec,nsurf,nz,istep,age_ahe,age_zhe,age_aft,age_zft,age_kar,age_bar,age_mar,age_har, &
+                fissiontrack_dist,mean_fissiontrack_length,std_fissiontrack_dist,tprevious,ftlflag,ageflag,iproc,nb_inverted_parameters,saveTt,grainsize,&
                                  ASize,Uppm,Thppm,kinFTL_AFT,kinFTL_AHe,Init_FTL_Model,Init_FTL_value,kinFTLID,rhoST,&
                                  D0_spec,Ea_spec,RDmodel,Alpha_Ejec_Flag,data_ADAM_array,D0z,Eaz,RDmodelz,&
                                  ZUppm,ZThppm,ZSize,sampleID,EdgeAge,duration,temp_heat,He43_flag,D0k,Eak,&
@@ -14,8 +14,8 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
   implicit none
 
   integer nsurf,nrec,nz,istep,i,ij,irec,k,ftlflag,ageflag(9)
-  real*4 age1(nsurf),age2(nsurf),age4(nsurf),age5(nsurf),age3(nsurf) 
-  real*4 age6(nsurf),age7(nsurf),age8(nsurf)
+  real*4 age_ahe(nsurf),age_zhe(nsurf),age_zft(nsurf),age_kar(nsurf),age_aft(nsurf) 
+  real*4 age_bar(nsurf),age_mar(nsurf),age_har(nsurf)
   real*4 EdgeAge(nsurf)
   real*4,dimension(:),allocatable::depth,ztime,ztemp,ztime_3,ztemp_3    
   real*4 zjunk,timenow,ftld(17),ftldmean,ftldsd,grainsize(nsurf)
@@ -27,10 +27,10 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
   double precision Init_FTL_value, kinFTL_AFT(nsurf),kinFTL_AHe(nsurf)
   real*8 D0k,Eak,D0b,Eab,D0m,Eam,D0h,Eah
   integer RDmodel,Alpha_Ejec_Flag,RDmodelz !Maxime
-  double precision fdist(200),oldest_age,final_age,fmean(nsurf),counter,dfmean(nsurf)
-  double precision ftdist(20,nsurf),tprevious, rhoST, fmeanp,dfmeanp
+  double precision fdist(200),oldest_age,final_age,mean_fissiontrack_length(nsurf),counter,std_fissiontrack_dist(nsurf)
+  double precision fissiontrack_dist(20,nsurf),tprevious, rhoST, predicted_mean_fissiontrack_length,predicted_std_fissiontrack_dist
   integer aftmodel, Init_FTL_Model, kinFTLID
-  integer iproc,nd
+  integer iproc,nb_inverted_parameters
   double precision,dimension(:,:),allocatable::mem
   logical saveTt
   character*4 c(9999)
@@ -61,23 +61,23 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
   allocate (ztime(nrec),ztemp(nrec),depth(nrec),ztime_3(nrec),ztemp_3(nrec))
 
   if (saveTt) allocate (mem(nrec,0:nsurf)) 
-  age1=0.
-  age2=0.
-  age3=0.
-  age4=0.
-  age5=0.
-  age6=0.
-  age7=0.
-  age8=0.
+  age_ahe=0.
+  age_zhe=0.
+  age_aft=0.
+  age_zft=0.
+  age_kar=0.
+  age_bar=0.
+  age_mar=0.
+  age_har=0.
   EdgeAge=0.
   ndur = 20
 
-  ftdist = 0. ! bug fix by Yuntao May 4, 2020                                        
+  fissiontrack_dist = 0. ! bug fix by Yuntao May 4, 2020                                        
 
   !-------------------- Get Thermal histories ---------------------------
   do i=1,nsurf
 
-    if (iproc.eq.0.and.nd.eq.0) call screen_counter (i,nsurf,0)
+    if (iproc.eq.0.and.nb_inverted_parameters.eq.0) call screen_counter (i,nsurf,0)
 
     ij=(i-1)*nz+1
     ! Read thermal history
@@ -105,30 +105,30 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
       enddo
           
       final_age = 0.0
-      fmeanp = 0.0
-      dfmeanp = 0.0
+      predicted_mean_fissiontrack_length = 0.0
+      predicted_std_fissiontrack_dist = 0.0
       oldest_age  = 0.0
 
       if (ageflag(3).eq.1.and.aftmodel.ge.1.and.kinFTL_AFT(i).ne.-9999) then
         call ketch_main(nrec,ztime_3,ztemp_3,aftmodel,rhoST,Init_FTL_Model,kinFTL_AFT(i),&
-            kinFTLID,Init_FTL_value,final_age,oldest_age,fmeanp,dfmeanp,fdist)
+            kinFTLID,Init_FTL_value,final_age,oldest_age,predicted_mean_fissiontrack_length,predicted_std_fissiontrack_dist,fdist)
 
         if (final_age.le.1e-4) then
           final_age = 1e-4
         endif
 
-        age3(i)=real(final_age,4)
-        fmean(i) = fmeanp
-        dfmean(i) = dfmeanp
+        age_aft(i)=real(final_age,4)
+        mean_fissiontrack_length(i) = predicted_mean_fissiontrack_length
+        std_fissiontrack_dist(i) = predicted_std_fissiontrack_dist
       endif
 
       if (ageflag(9).eq.2) then
         do k = 1, 20
-          !ftdist(k,i) = sum(fdist(1+(199*(k-1))/20:1+(199*k)/20))/(200/20)
-          ftdist(k,i) = sum(fdist(1+10*(k-1):10*k))/(200/20)
+          !fissiontrack_dist(k,i) = sum(fdist(1+(199*(k-1))/20:1+(199*k)/20))/(200/20)
+          fissiontrack_dist(k,i) = sum(fdist(1+10*(k-1):10*k))/(200/20)
         enddo
       else
-        ftdist(:,i)=0.
+        fissiontrack_dist(:,i)=0.
       endif
 
     else ! Deprecited..
@@ -139,25 +139,25 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
         ztime_double = ztime
         ztemp_double = ztemp
               
-        call FissionTrackAge(ztime_double,ztemp_double, nrec,rho_red,age3(i),1,rhoST,kinFTL_AFT(i),fdist)
+        call FissionTrackAge(ztime_double,ztemp_double, nrec,rho_red,age_aft(i),1,rhoST,kinFTL_AFT(i),fdist)
         deallocate (rho_red)
         deallocate (ztime_double, ztemp_double)
       endif             
 
       if (ageflag(3).eq.1.and.aftmodel.eq.0) call Mad_Trax (ztime,ztemp,nrec,1,2, &
-                                            age3(i),ftld,ftldmean,ftldsd)
+                                            age_aft(i),ftld,ftldmean,ftldsd)
       if (ageflag(9).eq.1) then
-        ftdist(:,i)=0.d0
-        ftdist(1:17,i)=ftld(1:17)/100.d0
+        fissiontrack_dist(:,i)=0.d0
+        fissiontrack_dist(1:17,i)=ftld(1:17)/100.d0
       else
-        ftdist(:,i)=0.
+        fissiontrack_dist(:,i)=0.
       endif
     endif
     ! ------------------- End Apatite Fission track ages ------------------
         
     ! ------------------ Zircon Fission track ages ------------------------
     if (ageflag(4).eq.1) call Mad_Zirc (ztime,ztemp,nrec,0,2, &
-                                            age4(i),ftld,ftldmean,ftldsd)
+                                            age_zft(i),ftld,ftldmean,ftldsd)
     ! ------------------------ End zircon FT ages -------------------------
         
     ! ------------------------Apatite helium ages -------------------------
@@ -182,24 +182,24 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
         ! Helium diffusion
         
         call Hediff(ztime_double, ztemp_double, nrec, duration, temp_heat, ndur,&
-                age1(i), ASize(i), Alpha_Ejec_Flag, RDmodel,Uppm(i),&
+                age_ahe(i), ASize(i), Alpha_Ejec_Flag, RDmodel,Uppm(i),&
                 Thppm(i),D0_spec,Ea_spec,kinFTL_AHe(i),ageTime_a,He43_flag,He_ratio,&
                 TotHe3_released,He_ratioEjec,He43obs,SF3Heobs,0,data_ADAM_array,1,0)
       endif
       deallocate (ztime_double, ztemp_double,dummy)
 
-      if (age1(i).le.1e-4) then
-        age1(i) = 1e-4
+      if (age_ahe(i).le.1e-4) then
+        age_ahe(i) = 1e-4
       endif
       ! Edge Age
       S = 20 ! Average stopping distance (um)
       FT = 1 - (3*S/(4*ASize(i))) + S**3/(16*S**3) ! alpha-ejection correction factor
       Fedge = - 0.25*((S-2*ASize(i))/ASize(i)) ! Fraction of alphas retained at the edge
       RsRbAlpha =  Fedge/FT * 1 ! we assume no diffusivity fractionation between 4He and 3He
-      ! EdgeAge(i) = He_ratio(2)/RsRbAlpha * age1(i)
-      EdgeAge(i) = He_ratio(2)/He_ratioEjec(2) * age1(i)
+      ! EdgeAge(i) = He_ratio(2)/RsRbAlpha * age_ahe(i)
+      EdgeAge(i) = He_ratio(2)/He_ratioEjec(2) * age_ahe(i)
       !##### Calculate Step Age profile ####
-      StepAge = He_ratio(:)/He_ratioEjec(:) * age1(i)
+      StepAge = He_ratio(:)/He_ratioEjec(:) * age_ahe(i)
               
     elseif (ageflag(1).eq.1.and.RDmodel.lt.2) then
       allocate (dummy(nsurf))
@@ -208,15 +208,15 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
       ztime_double = ztime
       ztemp_double = ztemp
       
-      call Mad_He (ztime,ztemp,nrec,age1(i),1,ASize(i),D0_spec,Ea_spec)
+      call Mad_He (ztime,ztemp,nrec,age_ahe(i),1,ASize(i),D0_spec,Ea_spec)
   
       if (He43_flag.eq.1) then
           call Diffusion1D (ztime_double,ztemp_double,nrec,temp_heat,duration,ndur, &
                             dummy(i),released,agereleased,ASize(i))
       endif
 
-      if (age1(i).le.1e-4) then
-                age1(i) = 1e-4
+      if (age_ahe(i).le.1e-4) then
+                age_ahe(i) = 1e-4
       endif
       !###### Calculate average 4He/3He #####
       EdgeAge(i) = 0.
@@ -226,7 +226,7 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
       FT = 1 - (3*S/(4*ASize(i)))  + S**3/(16*S**3)! alpha-ejection correction factor
       Fedge = - 0.25*((S-2*ASize(i))/ASize(i)) ! Fraction of alphas retained at the edge
       RsRbAlpha =  Fedge/FT * 1 ! we suppose no diffusivity fractionation between 4He and 3He
-      EdgeAge(i) = agereleased(2)/RsRbAlpha * age1(i)
+      EdgeAge(i) = agereleased(2)/RsRbAlpha * age_ahe(i)
               
       deallocate (dummy,released,agereleased,ztime_double,ztemp_double)
     endif   
@@ -243,19 +243,19 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
       ztime_double = ztime
       ztemp_double = ztemp
       if (RDmodelz.lt.6) then
-        call Mad_He (ztime,ztemp,nrec,age2(i),2,ZSize(i),D0z,Eaz)
+        call Mad_He (ztime,ztemp,nrec,age_zhe(i),2,ZSize(i),D0z,Eaz)
       else 
                 do k=1,ndur
                     SF3Heobs(k) = k/ndur ! Initiate cumulative fraction of He3 array
                 enddo
         call Hediff(ztime_double, ztemp_double, nrec, duration, temp_heat, ndur,&
-              age2(i), ZSize(i), Alpha_Ejec_Flag, RDmodelz,ZUppm(i),&
+              age_zhe(i), ZSize(i), Alpha_Ejec_Flag, RDmodelz,ZUppm(i),&
               ZThppm(i),D0z,Eaz,0.d0,ageTime_z,0,He_ratio,&
               TotHe3_released,He_ratioEjec,He43obs,SF3Heobs,0,data_ADAM_array,1,1)
       endif
 
-            if (age2(i).le.1e-4) then
-                age2(i) = 1e-4
+            if (age_zhe(i).le.1e-4) then
+                age_zhe(i) = 1e-4
       endif
 
 
@@ -264,35 +264,35 @@ subroutine calculate_ages (nrec,nsurf,nz,istep,age1,age2,age3,age4,age5,age6,age
     endif   
     ! --------------------End Zircon helium ages -------------------------- 
 
-    if (ageflag(5).eq.1) call Mad_He (ztime,ztemp,nrec,age5(i),3,grainsize(i),D0k,Eak)
-        if (age5(i).le.1e-4) age5(i) = 1e-4
+    if (ageflag(5).eq.1) call Mad_He (ztime,ztemp,nrec,age_kar(i),3,grainsize(i),D0k,Eak)
+        if (age_kar(i).le.1e-4) age_kar(i) = 1e-4
 
-    if (ageflag(6).eq.1) call Mad_He (ztime,ztemp,nrec,age6(i),4,grainsize(i),D0b,Eab)
-        if (age6(i).le.1e-4) age6(i) = 1e-4
+    if (ageflag(6).eq.1) call Mad_He (ztime,ztemp,nrec,age_bar(i),4,grainsize(i),D0b,Eab)
+        if (age_bar(i).le.1e-4) age_bar(i) = 1e-4
 
-    if (ageflag(7).eq.1) call Mad_He (ztime,ztemp,nrec,age7(i),5,grainsize(i),D0m,Eam)
-        if (age7(i).le.1e-4) age7(i) = 1e-4
+    if (ageflag(7).eq.1) call Mad_He (ztime,ztemp,nrec,age_mar(i),5,grainsize(i),D0m,Eam)
+        if (age_mar(i).le.1e-4) age_mar(i) = 1e-4
 
-    if (ageflag(8).eq.1) call Mad_He (ztime,ztemp,nrec,age8(i),6,grainsize(i),D0h,Eah)
-        if (age8(i).le.1e-4) age8(i) = 1e-4
+    if (ageflag(8).eq.1) call Mad_He (ztime,ztemp,nrec,age_har(i),6,grainsize(i),D0h,Eah)
+        if (age_har(i).le.1e-4) age_har(i) = 1e-4
 
         if (timenow.lt.0) timenow = 0.0
-    age1(i)=age1(i)+timenow
-    age2(i)=age2(i)+timenow
-    age3(i)=age3(i)+timenow
-    age4(i)=age4(i)+timenow
-    age5(i)=age5(i)+timenow
-    age6(i)=age6(i)+timenow
-    age7(i)=age7(i)+timenow
-    age8(i)=age8(i)+timenow
+    age_ahe(i)=age_ahe(i)+timenow
+    age_zhe(i)=age_zhe(i)+timenow
+    age_aft(i)=age_aft(i)+timenow
+    age_zft(i)=age_zft(i)+timenow
+    age_kar(i)=age_kar(i)+timenow
+    age_bar(i)=age_bar(i)+timenow
+    age_mar(i)=age_mar(i)+timenow
+    age_har(i)=age_har(i)+timenow
     
   enddo
   ! print *, 'Timenow: ', timenow
-  if (iproc.eq.0.and.nd.eq.0) print*,''
+  if (iproc.eq.0.and.nb_inverted_parameters.eq.0) print*,''
 
   deallocate (ztime,ztime_3,ztemp,ztemp_3,depth)
 
-  if (saveTt.and.nd.eq.0) then
+  if (saveTt.and.nb_inverted_parameters.eq.0) then
       write (line,'(a,1023(",",a))') "Time",(trim(sampleID(k)),k=1,nsurf)
     write (82,'(a)') line(:len(trim(line))-1)           
     do ij=1,nrec

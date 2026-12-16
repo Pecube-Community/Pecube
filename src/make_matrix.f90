@@ -1,5 +1,5 @@
       subroutine make_matrix (mpe,ael,bel,icon,xg,yg,zg,ug,xgp,ygp,zgp,ugp, & !VTK
-                              kfix,diffusivity,heatproduction,heatprod_flag,D_heat,&
+                              kfix,diffusivity,heatproduction,heat_production_flag,EFOLDING_depth,&
                               x1f,y1f,x2f,y2f,def,dif, &
                               alpha0,dt0,time,tempp,nnode,istatic, &
                               fault,nfault,rebound, &
@@ -19,14 +19,14 @@
       double precision tempp(nnode),rebound(nnode)
       double precision ael(mpe,mpe),bel(mpe)
       double precision jcb(3,3),jcbi(3,3),jcbp(3,3),jcbip(3,3)
-      integer icon(mpe),kfix(nnode),nx,ny,nz,heatprod_flag
+      integer icon(mpe),kfix(nnode),nx,ny,nz,heat_production_flag
       double precision,dimension(:),allocatable :: rr,ss,tt,ww
       double precision,dimension(:,:),allocatable :: aelp,b,bp,vv
       double precision,dimension(:),allocatable :: x,y,z,u,xp,yp,zp,up,h,ht,dhdr,dhds,dhdt,rb,temp !VKP
 
       integer mpe,nint,k,i,iint,j,nnode,istatic,nfault,check
-      double precision diffusivity,heatproduction,x1f,y1f,x2f,y2f,def,dif,alpha0,dt0,time,D_heat!MB
-      double precision eps,rhoc,cond,heat,dynamic,dt,alpha,timep,xint,yint,zint,rint,uint,tint !VKP
+      double precision diffusivity,heatproduction,x1f,y1f,x2f,y2f,def,dif,alpha0,dt0,time,EFOLDING_depth!MB
+      double precision eps,density_crust,cond,heat,dynamic,dt,alpha,timep,xint,yint,zint,rint,uint,tint !VKP
       double precision veloz,volume,volumep,velox,veloy,uvnorm,xmin,xmax,ymin,ymax,velou !VKP
       double precision xming,xmaxg,yming,ymaxg,zming,zmaxg,friction,specific_heat
       double precision zmin,zmax,dx,dy,dz,tau,xcond,xmass,xcondp,xmassp,fixt
@@ -48,7 +48,7 @@
         nint=6
         endif
 
-      rhoc=1.
+      density_crust=1.
       specific_heat=1.d3
       cond=diffusivity
       heat=heatproduction
@@ -343,11 +343,11 @@
       ht(k)=h(k)+tau*(velox*b(k,1)+veloy*b(k,2)+veloz*b(k,3))
       enddo
 
-          if (heatprod_flag.eq.1) then
+          if (heat_production_flag.eq.1) then
           xinit=hinterpolate (lsfx,xint,yint,zint,xming,xmaxg,yming,ymaxg,zming,zmaxg,nx,ny,nz)
           yinit=hinterpolate (lsfy,xint,yint,zint,xming,xmaxg,yming,ymaxg,zming,zmaxg,nx,ny,nz)
           zinit=hinterpolate (lsf,xint,yint,zint,xming,xmaxg,yming,ymaxg,zming,zmaxg,nx,ny,nz)
-          heat=heat_production(xinit,yinit,zinit,tint,tfinal-time,heatproduction,D_heat)
+          heat=heat_production(xinit,yinit,zinit,tint,tfinal-time,heatproduction,EFOLDING_depth)
           endif
 
           if (diffusivity.lt.0.d0) then
@@ -361,11 +361,11 @@
           bel(j)=bel(j)+h(j)*dt*((1.-alpha)*heat*volumep+alpha*heat*volume)*w
             do i=1,mpe
             xcond=cond*(b(i,1)*b(j,1)+b(i,2)*b(j,2)+b(i,3)*b(j,3))*volume &
-                 +rhoc*ht(i)*(velox*b(j,1)+veloy*b(j,2)+veloz*b(j,3))*volume
-            xmass=h(i)*rhoc*h(j)*volume*dynamic
+                 +density_crust*ht(i)*(velox*b(j,1)+veloy*b(j,2)+veloz*b(j,3))*volume
+            xmass=h(i)*density_crust*h(j)*volume*dynamic
             xcondp=cond*(bp(i,1)*bp(j,1)+bp(i,2)*bp(j,2)+bp(i,3)*bp(j,3))*volumep &
-                 +rhoc*ht(i)*(velox*bp(j,1)+veloy*bp(j,2)+veloz*bp(j,3))*volumep
-            xmassp=h(i)*rhoc*h(j)*volumep*dynamic
+                 +density_crust*ht(i)*(velox*bp(j,1)+veloy*bp(j,2)+veloz*bp(j,3))*volumep
+            xmassp=h(i)*density_crust*h(j)*volumep*dynamic
             ael(i,j)=ael(i,j)+(xmass+dt*alpha*xcond)*w
             aelp(i,j)=aelp(i,j)+(xmass-dt*(1.-alpha)*xcondp)*w
             enddo

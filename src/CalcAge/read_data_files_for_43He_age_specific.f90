@@ -2,7 +2,7 @@
 
 
 !---------------------------------------------------------------------------------------------------
-subroutine read_data_files_for_43He_age_specific (folder, nobs, is_unix, run, sample_list,&
+subroutine read_data_files_for_43He_age_specific (folder, nb_observation, is_unix, run, sample_list,&
     size43,age43,dage43,UPPM43, THPPM43, RMR043, nb_step_max, temph,durh,rel,drel,arel,darel)
 
 ! this subroutine finds and reads the thermal histories from all files contained in folder
@@ -22,15 +22,15 @@ character*(*) :: folder,run
 character(len=1024) :: fnme
 integer :: idurh, jdurh, itemph, jtemph, irel, jrel, idrel, jdrel, iarel, jarel, idarel, jdarel
 integer :: ilat, jlat, ilon, jlon, iheight, jheight, iage, jage, idage, jdage, isize, jsize, isample, jsample
-integer :: nobs, nhist, iuppm, juppm, ithppm, jthppm, irmr0, jrmr0, nb_step_max
+integer :: nb_observation, nb_tt_paths, iuppm, juppm, ithppm, jthppm, irmr0, jrmr0, nb_step_max
 character*100 :: sample, field,sample_prev
 double precision :: lat, lon
-double precision, dimension(nb_step_max,nobs) :: temph,durh,rel,drel,arel,darel
-real UPPM43(nobs), THPPM43(nobs), RMR043(nobs),age43(nobs),dage43(nobs),size43(nobs)
+double precision, dimension(nb_step_max,nb_observation) :: temph,durh,rel,drel,arel,darel
+real UPPM43(nb_observation), THPPM43(nb_observation), RMR043(nb_observation),age43(nb_observation),dage43(nb_observation),size43(nb_observation)
 integer :: i,ksample, countSample
 character(len=1024) :: folderOS
 logical is_unix
-character(len=20), dimension(nobs) :: sample_list
+character(len=20), dimension(nb_observation) :: sample_list
 
 countSample = 0
 fnme = 'He43_data.csv'
@@ -62,7 +62,7 @@ if (idurh.ne.0) then
  if (isample.ne.0) then
     sample=''
     sample_prev = ''
-    nhist=0
+    nb_tt_paths=0
     ! Loop until the end of file
     do while (trim(sample).ne.'NotFound')
      jsample = jsample + 1
@@ -71,10 +71,10 @@ if (idurh.ne.0) then
         countSample = countSample +1
         ! Write data in temporary file
         sample_list(countSample) = trim(sample)
-        ! if (nhist.ne.0) then
+        ! if (nb_tt_paths.ne.0) then
         
         ! endif
-        nhist = 0 
+        nb_tt_paths = 0 
      endif
      sample_prev = sample
      if (trim(sample).ne.''.and.trim(sample).ne.'NotFound') then
@@ -152,31 +152,31 @@ if (idurh.ne.0) then
       ! Read duration
       field = read_string(9, idurh, jsample)
       if (field.ne.''.and.field.ne.'NotFound') then
-        nhist = nhist + 1
+        nb_tt_paths = nb_tt_paths + 1
         field = read_string(9, idurh, jsample)
-        read (field,*,err=896) durh(nhist,countSample)
+        read (field,*,err=896) durh(nb_tt_paths,countSample)
         ! Read temperature
         field = read_string(9, itemph, jsample)
-        read (field,*,err=895) temph(nhist,countSample)
+        read (field,*,err=895) temph(nb_tt_paths,countSample)
         ! Read release 3He
         field = read_string(9, irel, jsample)
-        read (field,*,err=894) rel(nhist,countSample)
+        read (field,*,err=894) rel(nb_tt_paths,countSample)
         ! Read error release 3He
         if (idrel.ne.0) then
             field = read_string(9, idrel, jsample)
-            read (field,*,err=893) drel(nhist,countSample)
+            read (field,*,err=893) drel(nb_tt_paths,countSample)
         else
-            drel(nhist,countSample) = rel(nhist,countSample)*0.1d0
+            drel(nb_tt_paths,countSample) = rel(nb_tt_paths,countSample)*0.1d0
         endif
         ! Read release 4He
         field = read_string(9, iarel, jsample)
-        read (field,*,err=892) arel(nhist,countSample)
+        read (field,*,err=892) arel(nb_tt_paths,countSample)
         ! Read error release 4He
         if (idarel.ne.0) then
             field = read_string(9, idarel, jsample)
-            read (field,*,err=891) darel(nhist,countSample)
+            read (field,*,err=891) darel(nb_tt_paths,countSample)
         else
-            darel(nhist,countSample) = arel(nhist,countSample)*0.1d0
+            darel(nb_tt_paths,countSample) = arel(nb_tt_paths,countSample)*0.1d0
         endif
       endif
      endif

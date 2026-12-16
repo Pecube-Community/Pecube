@@ -49,9 +49,9 @@ subroutine Hediff(time, temperature, ntime, duration, temp_heat, ndur, Apatite_a
  real *4,dimension(:),allocatable::U238_array, U235_array, Th232_array, Uppm_array, Thppm_array
  real *4 Uppm, Thppm, eU, Uc, dti
  
- ! Grain radius
- integer nrad !number of point in radius
- real,dimension(:),allocatable::radius
+ ! Grain grain_radius
+ integer nrad !number of point in grain_radius
+ real,dimension(:),allocatable::grain_radius
  
  ! Alpha stopping distances
  real*4 s238, s235, s232, X0, Xs,D,Fr
@@ -100,7 +100,7 @@ subroutine Hediff(time, temperature, ntime, duration, temp_heat, ndur, Apatite_a
  !##########################################################################
  !################# set parameters of one grain ############################
  !##########################################################################
- nrad = 513 !number of points through the grain radius
+ nrad = 513 !number of points through the grain grain_radius
  dr = grainsize/nrad !distance between each point
  
  ! Decay constants
@@ -126,14 +126,14 @@ subroutine Hediff(time, temperature, ntime, duration, temp_heat, ndur, Apatite_a
     print *, 'He43_flag = ', He_flag
     stop 'option not supported in Hediff.f90 - 4He/3He flag'
  endif
- allocate (radius(nrad), U238_array(nrad), U235_array(nrad), Th232_array(nrad), Uppm_array(nrad), Thppm_array(nrad))
+ allocate (grain_radius(nrad), U238_array(nrad), U235_array(nrad), Th232_array(nrad), Uppm_array(nrad), Thppm_array(nrad))
 
- ! Fill radius array
+ ! Fill grain_radius array
  do i=1,nrad
-    radius(i) = (i-1)*dr
+    grain_radius(i) = (i-1)*dr
  enddo
  ! Parent concentration of one grain
- ! Fill U and Th arrays along radius - assumed to be uniform
+ ! Fill U and Th arrays along grain_radius - assumed to be uniform
  Uppm_array = 0.0
  Thppm_array= 0.0
  do i=1,nrad
@@ -155,7 +155,7 @@ subroutine Hediff(time, temperature, ntime, duration, temp_heat, ndur, Apatite_a
 !     ! print *, 'time = ', time
 !     ! print *, 'Temp = ', temp_heat
 !     ! print *, 'Duration = ', duration
-!     ! print *, 'Nheating = ', ndur
+!     ! print *, 'Nb_heating = ', ndur
 !     print *, 'RDmodel = ', RDmodel
 !     print *, 'D0 = ', D0
 !     print *, 'Ea = ', Ea
@@ -169,7 +169,7 @@ subroutine Hediff(time, temperature, ntime, duration, temp_heat, ndur, Apatite_a
 !     ! print *, 'time = ', time
 !     ! print *, 'Temp = ', temp_heat
 !     ! print *, 'Duration = ', duration
-!     ! print *, 'Nheating = ', ndur
+!     ! print *, 'Nb_heating = ', ndur
 !     print *, 'RDmodel = ', RDmodel
 !     print *, 'D0 = ', D0
 !     print *, 'Ea = ', Ea
@@ -234,7 +234,7 @@ subroutine Hediff(time, temperature, ntime, duration, temp_heat, ndur, Apatite_a
   Eprod_U235(:) = U235_array
   Eprod_Th232(:) = Th232_array
   
-  ! Alpha ejection for each isotope along radius (no zonation)
+  ! Alpha ejection for each isotope along grain_radius (no zonation)
   do i=1,nrad
     X0 = (i-0.5)*dr;
     if (X0.ge.grainsize-s238) then
@@ -896,7 +896,7 @@ if (He_flag.eq.1) then
       deallocate (time_step_array,temp_step_array,rho_r,rhov_stored)
   endif
   
- deallocate (radius, U238_array,U235_array,Th232_array)
+ deallocate (grain_radius, U238_array,U235_array,Th232_array)
  deallocate (Uppm_array,Thppm_array)
  deallocate (aE238_rad, aE232_rad,aE235_rad)
  deallocate (Eprod_U238, Eprod_U235, Eprod_Th232)

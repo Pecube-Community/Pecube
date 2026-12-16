@@ -2,8 +2,8 @@
 
 
 !#########################################################################################
-subroutine SSE_BTS_FAD_model(tim, temp, nstep,age_array, ddot, D0, Et, s,&
- rhop, Eu, nnf_array,imax, nobs, iobs)
+subroutine SSE_BTS_FAD_model(tim, temp, nstep,age_array, ddot, D0, Trap_depth, s,&
+ rhop, Eu, nnf_array,imax, nb_observation, iobs)
 
 ! function to compute the relative trap content from a given time-temperature
 ! history (tim-temp) of length nstep, given a set of kinetic parameters 
@@ -12,7 +12,7 @@ subroutine SSE_BTS_FAD_model(tim, temp, nstep,age_array, ddot, D0, Et, s,&
 
 implicit none
 
-integer nstep, nrp,neb, nobs, iobs
+integer nstep, nrp,neb, nb_observation, iobs
 double precision tim(nstep), temp(nstep)
 
 double precision, dimension(:), allocatable :: nNf, rprime, pr, T, eb,peb,Df
@@ -22,10 +22,10 @@ double precision, dimension(:,:), allocatable :: nN_temp
 double precision, dimension(:,:,:), allocatable :: nN
 double precision Temperature, rate
 
-double precision Ma, ddot, D0, Et,s, rhop, Eu
+double precision Ma, ddot, D0, Trap_depth,s, rhop, Eu
 double precision ddot_out, s_out, rhop_out, imax, agemax
 double precision kb, Hs, magic_ratio, dt, npr,npeb,inv_tauth1
-double precision nnf_array(nstep,nobs), age_array(nstep,nobs)
+double precision nnf_array(nstep,nb_observation), age_array(nstep,nb_observation)
 integer i,j,istep,ntime,nsub
 double precision T1, T2, time1, time2, delta_time, delta_temp, dtemp_max, max_dt
 
@@ -38,10 +38,10 @@ if (rhop_out.lt.0) rhop_out = 0.d0
 dtemp_max = 1.0d0 ! 1°C maximum temperature change per time step
 max_dt = 0.01 ! maximum time step is 10 000 years
 nsub = 1
-! print *, 'Doser = ',ddot, ddot_out 
+! print *, 'Sample_dose_rate = ',ddot, ddot_out 
 ! print *, 'D0 = ',D0
 ! print *, 's = ',s, s_out
-! print *, 'Et = ',Et
+! print *, 'Trap_depth = ',Trap_depth
 ! print *, 'Eu = ',Eu
 ! print *, 'rhop = ',rhop, rhop_out
 ! print *, 'imax = ',imax
@@ -65,7 +65,7 @@ npr = sum(pr)
 
 ! Distribution of band-tail states
 do j=1,neb
- eb(j)=Et*(j-1)/float(neb-1)
+ eb(j)=Trap_depth*(j-1)/float(neb-1)
  peb(j)=exp(-eb(j)/Eu)
 enddo
 npeb=sum(peb)
@@ -112,7 +112,7 @@ do i = 2,nstep
     do istep = 1, ntime
         Temperature = T(i-1) + rate * (dt*(istep-0.5)) ! Mid-point
         do j = 1,neb
-            inv_tauth1 = s_out*exp(-(Et-eb(j))/(kb*Temperature));
+            inv_tauth1 = s_out*exp(-(Trap_depth-eb(j))/(kb*Temperature));
             alpha1=magic_ratio+inv_tauth1+inv_tauath;
             nN_temp(j,:) = (nN_temp(j,:)+magic_ratio*dt)*(1/(1+dt*alpha1));
             nN_temp2(j) = sum(nN_temp(j,:) * pr);

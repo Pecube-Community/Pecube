@@ -3,8 +3,8 @@
 
 
 !#########################################################################################
-subroutine SSE_Gauss_model(tim, temp, nstep, ddot, D0, s, Et, sigmaEt,&
-imax,nnf_array, ageESR_array, nobs, iobs)
+subroutine SSE_Gauss_model(tim, temp, nstep, ddot, D0, s, Trap_depth, sigmaEt,&
+imax,nnf_array, ageESR_array, nb_observation, iobs)
 
 ! function to compute the relative trap content from a given time-temperature
 ! history (tim-temp) of length nstep, given a set of parameters provided by TL
@@ -13,7 +13,7 @@ imax,nnf_array, ageESR_array, nobs, iobs)
 
 implicit none
 
-integer nstep, nobs, iobs
+integer nstep, nb_observation, iobs
 double precision tim(nstep), temp(nstep)
 
 double precision, dimension(:), allocatable :: nNf, T,Df
@@ -22,10 +22,10 @@ double precision, dimension(:), allocatable :: nN_temp
 double precision, dimension(:,:), allocatable :: nN, D_array
 double precision Temperature, rate
 
-double precision Ma, ddot, D0, Et, s, sigmaEt, agemax
+double precision Ma, ddot, D0, Trap_depth, s, sigmaEt, agemax
 double precision ddot_out, s_out, imax
 double precision kb, magic_ratio, dEa, dt, pi, npEa
-double precision nnf_array(nstep,nobs), ageESR_array(nstep,nobs)
+double precision nnf_array(nstep,nb_observation), ageESR_array(nstep,nb_observation)
 double precision T1, T2, time1, time2, delta_time, delta_temp, dtemp_max, max_dt
 integer i, nEa,istep,ntime,nsub
 
@@ -37,10 +37,10 @@ s_out = 10.d0**s
 dtemp_max = 1.0d0 ! 1°C maximum temperature change per time step
 max_dt = 0.01 ! maximum time step is 10 000 years
 nsub = 1
-! print *, 'Doser = ',ddot, ddot_out 
+! print *, 'Sample_dose_rate = ',ddot, ddot_out 
 ! print *, 'D0 = ',D0
 ! print *, 's = ',s, s_out
-! print *, 'Et = ',Et
+! print *, 'Trap_depth = ',Trap_depth
 ! print *, 'sigmaEt = ',sigmaEt
 ! print *, 'imax = ',imax
 
@@ -55,7 +55,7 @@ allocate (Ea(nEa), pEa(nEa))
 Ea =  (/((5.d0*i)/nEa, i=1,nEa)/)
 nEa = size(Ea)
 pi = 4.d0*atan(1.d0)
-pEa = exp(-0.5d0*((Ea-Et)/sigmaEt)**2)/(sigmaEt*sqrt(2.d0*pi))
+pEa = exp(-0.5d0*((Ea-Trap_depth)/sigmaEt)**2)/(sigmaEt*sqrt(2.d0*pi))
 npEa = sum(pEa)
 
 allocate (T(nstep), nNf(nstep), Df(nstep))

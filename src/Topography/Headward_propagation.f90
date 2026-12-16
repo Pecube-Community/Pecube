@@ -25,7 +25,7 @@ subroutine Headward_propagation(topomag,topoRef, z, topooffset, istep, nstep, am
     integer nsurf, istep, nstep, ij
     double precision Di, W, time_incision_start,time_incision_stop, time_diff, tauH
     double precision topoRef, time, time_prev, Di_percent, wave_front, wave_front_prev
-    double precision minR, maxR, Zmin, Zmax,  check, Amp, dt, ftime, ftime_prev
+    double precision minR, maxR, Zmin, Zmax,  check, Amp, dt, current_ftime, ftime_prev
     double precision topooffset(nstep+1), topomag(nstep+1), tol
     double precision amplification(nsurf), rate(nsurf), Zpresent(nsurf), z(nsurf), Zinit(nsurf)
     double precision time_after_wave, time_after_wave_array(nsurf)
@@ -39,13 +39,13 @@ subroutine Headward_propagation(topomag,topoRef, z, topooffset, istep, nstep, am
     W = (Zmax - Zmin) / (time_incision_start - time_incision_stop) ! for constant wave propagation rate (i.e., linear increase of wave front)
     
     !!!!! Handle non-linear change of wave propagation rate !!!!!!
-    ftime = 0.0
+    current_ftime = 0.0
     if (time.ge.time_incision_start) then ! if the wave propagation did not start yet the wave front stay at minimum elevation
-        ftime = 0.0
+        current_ftime = 0.0
     elseif (time.le.time_incision_stop) then ! if the wave propagation finished  the wave front is at maximum elevation
-        ftime = 1.0
+        current_ftime = 1.0
     else
-        ftime = 1 - (time - time_incision_stop) / ( time_incision_start - time_incision_stop)
+        current_ftime = 1 - (time - time_incision_stop) / ( time_incision_start - time_incision_stop)
     endif
     ! for previous time step
     ftime_prev = 0.0
@@ -58,7 +58,7 @@ subroutine Headward_propagation(topomag,topoRef, z, topooffset, istep, nstep, am
     endif
     ! Apply non-constant propagation rate
     if (tauH.ne.0.0) then
-        ftime = ( 1 - exp(-ftime * tauH / ( time_incision_start - time_incision_stop))) / &
+        current_ftime = ( 1 - exp(-current_ftime * tauH / ( time_incision_start - time_incision_stop))) / &
                 (1 - exp(-tauH / ( time_incision_start - time_incision_stop)))
         
         ftime_prev = ( 1 - exp(-ftime_prev * tauH / ( time_incision_start - time_incision_stop))) / &
@@ -66,7 +66,7 @@ subroutine Headward_propagation(topomag,topoRef, z, topooffset, istep, nstep, am
     endif
     
     !!!!! Get the elevation of wave front !!!!
-    wave_front = Zmin + W*(time_incision_start - time_incision_stop) * ftime
+    wave_front = Zmin + W*(time_incision_start - time_incision_stop) * current_ftime
     wave_front_prev = Zmin + W*(time_incision_start - time_incision_stop) * ftime_prev
     
     ! print *,'time = ', time
@@ -79,7 +79,7 @@ subroutine Headward_propagation(topomag,topoRef, z, topooffset, istep, nstep, am
     ! print *,'tauH = ', tauH
     ! print *,'wave_front = ', wave_front
     ! print *,'wave_front_prev = ', wave_front_prev
-    ! print *,'ftime = ', ftime
+    ! print *,'current_ftime = ', current_ftime
     ! print *,'ftime_prev = ', ftime_prev
     ! print *,' '
     
