@@ -13,7 +13,7 @@ double precision dx,dy,xlon,xlat,tau,rhoc,rhom,young,poisson,thickness,dum,tprev
 double precision crustal_thickness,diffusivity,tmax,tmsl,tlapse,heatproduction
 double precision zl,xl,yl,x,y,h
 double precision topoRef !Maxime
-double precision,dimension(:),allocatable::timek,topomag,topooffset,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11
+double precision,dimension(:),allocatable::timek,topomag,topooffset,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,bulkAge
 double precision,dimension(:),allocatable::timek_temp2,topomag_temp2,topooffset_temp2,x_array,phase_array_temp2
 double precision,dimension(:),allocatable::timek_temp,topomag_temp,topooffset_temp,phase_array_temp
 double precision,dimension(:),allocatable::phase_array
@@ -588,7 +588,8 @@ open (88, file = run//'/data/'//obsfile(1:nobsfile)//'0000.txt',status='old')
 nobs=nobs1+nobs2+nobs3+nobs4+nobs5+nobs6
 !rewind (88)
 !read (88,*)
-allocate (a1(nobs),a2(nobs),a3(nobs),a4(nobs),a5(nobs),a6(nobs),a7(nobs),a8(nobs),a9(nobs),a10(nobs),a11(nobs))
+allocate (a1(nobs),a2(nobs),a3(nobs),a4(nobs),a5(nobs),a6(nobs),a7(nobs),a8(nobs),&
+          bulkAge(nobs),a9(nobs),a10(nobs),a11(nobs))
 
 a1=-1.d0
 a2=-1.d0
@@ -598,6 +599,7 @@ a5=-1.d0
 a6=-1.d0
 a7=-1.d0
 a8=-1.d0
+bulkAge=-1.d0
 a9=-1.d0
 
 open(unit=iunit,file=run//'/VTK/Data.vtk')
@@ -636,7 +638,7 @@ a8=max(a8,-1.d0)
 !1112 continue
 
   do i=nobs1+1,nobs1+nobs2+nobs3
-  read (88,*) dum_char,x,y,h,dum,dum,dum,dum,dum,dum,dum,dum,dum
+  read (88,*) dum_char,x,y,h,dum,bulkAge(i),dum,dum,dum,dum,dum,dum,dum,dum
   !Ensure xlonobs is correct relative to xlon - Maxime
   if (topoDEM) then
       xl0 = xl
@@ -719,6 +721,11 @@ write(iunit,'(a)')'SCALARS HornblendeArAge float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
   do i=1,nobs
   write (iunit,'(f18.5)') a8(i)
+  enddo
+write(iunit,'(a)')'SCALARS BulkAge He43 float 1'
+write(iunit,'(a)')'LOOKUP_TABLE default'
+  do i=1,nobs
+  write (iunit,'(f18.5)') bulkAge(i)
   enddo
 write(iunit,'(a)')'SCALARS NnTL float 1'
 write(iunit,'(a)')'LOOKUP_TABLE default'
