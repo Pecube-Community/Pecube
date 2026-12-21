@@ -1028,9 +1028,6 @@ void ketch_main_(int *ntime,float ketchtime[],float ketchtemp[],int *AnnealingMo
   int i,ktime;
   int annealmodel,doProject,usedCf;
 //  int l0model;
-  double lgeol = 14.56;
-//  double lgeol;
-//  lgeol=14.56;
   FILE *fg;
   
  /* Center of each bin */
@@ -1050,7 +1047,6 @@ fclose(fg);
 //	  printf(" KT %3d %6.2f %6.2f \n",i,ketchtime[i],ketchtemp[i]);
   }
 
-  // lengthred = lgeol/(*alo);
   lengthred = *lenRedStand;
   if (*AnnealingModel == 1) {
 	annealmodel = KETCHAM_ET_AL; }
@@ -1083,12 +1079,10 @@ fclose(fg);
   doProject = 1;
   usedCf = 0;
 
-//  lengthred = lgeol/alo;
 
 //  printf("before forward...\n");
 
 //  printf("ktime = %3d\n",ktime);
-//  printf("lgeol = %8.3f\n",lgeol);
 //  printf("alo = %8.3f\n",*alo);
 //  printf("lengthred = %8.3f\n",lengthred);
 //  printf("kinpar = %3d\n",kinpar);
