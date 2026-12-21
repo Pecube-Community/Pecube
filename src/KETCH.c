@@ -152,7 +152,7 @@ int  InterpolateTTPathKet(int       numTTDefs,
 							 ttPathPtr tTPath,
 							 double    pctPerTimeStep)
 {
-  int      dN,n,i;
+  int      dN,n;
   double  rate,absRate;   /* Rate of temperature change (K/m.y.) */
   double  maxTMult;       /* Used to help find max temp in a time step */
   double  maxTemp;        /* Maximum temperature for tiem step (K) */
