@@ -1,0 +1,29 @@
+name: Build Pecube in CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [
+          ubuntu-26.04,
+          ubuntu-26.04-arm,
+          ubuntu-24.04,
+          ubuntu-24.04-arm,
+          ubuntu-22.04,
+          ubuntu-22.04-arm,
+        ]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build all project binaries
+        run: |
+          sudo apt update && sudo apt upgrade -y
+          sudo apt install gfortran openmpi-bin libopenmpi-dev
+          make
